@@ -139,6 +139,23 @@ if not isinstance(TRANSFER_2PC_LINKED_SERVERS, dict) or any(
         "TRANSFER_2PC_LINKED_SERVERS_JSON phải ánh xạ site nguồn -> site đích -> tên Linked Server (chữ, số, gạch dưới)."
     )
 
+# Pull mode: {"<target site>": {"<source site>": "<linked server on the TARGET that reaches the source>"}}. A transfer from the source
+# to the target that has not started runs as one distributed transaction COORDINATED BY THE TARGET (dbo.sp_chuyen_co_so_2pc_tu_dich), so the
+# source never needs a linked server back. Used when a pair has no TRANSFER_2PC_LINKED_SERVERS_JSON entry.
+_transfer_2pc_pull_raw = os.getenv("TRANSFER_2PC_PULL_LINKED_SERVERS_JSON", "{}").strip() or "{}"
+try:
+    TRANSFER_2PC_PULL_LINKED_SERVERS = json.loads(_transfer_2pc_pull_raw)
+except json.JSONDecodeError as exc:
+    raise ImproperlyConfigured("TRANSFER_2PC_PULL_LINKED_SERVERS_JSON phải là JSON hợp lệ.") from exc
+if not isinstance(TRANSFER_2PC_PULL_LINKED_SERVERS, dict) or any(
+    not isinstance(_targets, dict)
+    or any(not re.fullmatch(r"[A-Za-z0-9_]{1,128}", str(_linked)) for _linked in _targets.values())
+    for _targets in TRANSFER_2PC_PULL_LINKED_SERVERS.values()
+):
+    raise ImproperlyConfigured(
+        "TRANSFER_2PC_PULL_LINKED_SERVERS_JSON phải ánh xạ site đích -> site nguồn -> tên Linked Server (chữ, số, gạch dưới)."
+    )
+
 # After a connect failure, GLOBAL reads report the site missing at once for this long
 # instead of waiting for the connect timeout again; 0 disables the skip.
 SITE_UNREACHABLE_COOLDOWN_SECONDS = float(os.getenv("SITE_UNREACHABLE_COOLDOWN_SECONDS", "30"))

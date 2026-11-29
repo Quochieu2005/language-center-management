@@ -140,7 +140,7 @@ Bố trí máy tại thời điểm viết: Q1 trên máy Windows của Quốc H
 
 ### 3.3. Cài hệ quản trị CSDL
 
-DBMS: Microsoft SQL Server; quản trị bằng SSMS. Ba cơ sở dữ liệu `QLTTNN_Q1`, `QLTTNN_Q7` và `QLTTNN_TD_MOI` (TD) cùng một schema (`db/01_create_schema.sql` và các migration). Đã ghi nhận TD chạy SQL Server 16.0.1000.6. Q1 chạy SQL Server 2022 (16.0.1000.6, Developer Edition, RTM; đọc từ máy ngày 27/11/2026). `[CẦN BỔ SUNG]` Phiên bản và edition của Q7 (SQL Server trên Docker). `[CẦN ẢNH E-3.3-01]` Phiên bản từng instance và danh sách bảng cùng cấu trúc ở cả ba cơ sở dữ liệu. Trạng thái: **MỘT PHẦN**.
+Sao lưu COPY_ONLY trước mỗi lần áp migration, và bản sao lưu của Q1 và TD đã được kiểm chứng đọc lại bằng `RESTORE VERIFYONLY ... WITH CHECKSUM` ([BACKUP-VERIFY](evidence/BACKUP-VERIFY/2026-11-29/README.md)); chưa thử khôi phục sang database khác. DBMS: Microsoft SQL Server; quản trị bằng SSMS. Ba cơ sở dữ liệu `QLTTNN_Q1`, `QLTTNN_Q7` và `QLTTNN_TD_MOI` (TD) cùng một schema (`db/01_create_schema.sql` và các migration). Đã ghi nhận TD chạy SQL Server 16.0.1000.6. Q1 chạy SQL Server 2022 (16.0.1000.6, Developer Edition, RTM; đọc từ máy ngày 27/11/2026). `[CẦN BỔ SUNG]` Phiên bản và edition của Q7 (SQL Server trên Docker). `[CẦN ẢNH E-3.3-01]` Phiên bản từng instance và danh sách bảng cùng cấu trúc ở cả ba cơ sở dữ liệu. Trạng thái: **MỘT PHẦN**.
 
 ### 3.4. Kiểm tra dịch vụ Agent
 
@@ -214,6 +214,7 @@ Hai lỗi do các lần chạy này tìm ra và đã sửa: hàng đợi Blog kh
 | E-3.1-02 | 3.1 | Máy API | Kiểm tra cổng 1433 tới từng SQL Server | Chưa chụp |
 | E-3.2-01 | 3.2 | — | Sơ đồ máy thật | Bản nháp, cần xác nhận máy (`docs/diagrams/bo-tri-vat-ly.png`) |
 | E-3.3-01 | 3.3 | Q1, Q7, TD | Phiên bản instance và danh sách bảng | Chưa chụp |
+| E-3.3-02 | 3.3 | Q1, TD | Kiểm chứng bản sao lưu (`RESTORE VERIFYONLY ... WITH CHECKSUM`) | ĐÃ CÓ cho TD (ảnh `docs/evidence/BACKUP-VERIFY/2026-11-29/td-restore-verifyonly.png`) và Q1 (kết quả trong README); còn Q7 |
 | E-3.4-01 | 3.4 | Publisher | SQL Server Agent và lịch sử job | Chưa chụp |
 | E-3.5-01 | 3.5 | Máy có Linked Server | Cấu hình `LS_Q7` (che tài khoản) | Chưa chụp |
 | E-3.5-02 | 3.5 | Máy có Linked Server | Truy vấn đọc thử qua `LS_Q7` | Chưa chụp |

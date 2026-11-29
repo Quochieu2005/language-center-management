@@ -15,7 +15,7 @@ from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from django.db import DatabaseError, connections
+from django.db import DatabaseError, connections, transaction
 
 from core.classes.services import register_student_to_class
 from core.sites.connections import get_site_database_alias
@@ -161,24 +161,32 @@ class Command(BaseCommand):
         for site in sites:
             alias = get_site_database_alias(site)
             counts = {}
-            with connections[alias].cursor() as cursor:
-                cursor.execute("SELECT COUNT(*) FROM dbo.LichSuChuyenCoSo WHERE ma_hoc_vien LIKE %s", [f"{site}-HV-LAB%"])
-                if cursor.fetchone()[0]:
-                    self.stdout.write(self.style.WARNING(
-                        f"{site}: LAB students already have transfer history (append-only). The data is kept; remove it by hand if really needed."))
-                    continue
+            with transaction.atomic(using=alias), connections[alias].cursor() as cursor:
+                # Lịch sử chuyển cơ sở chỉ thêm, nên học viên LAB đã có lịch sử phải ở lại; phần LAB còn lại vẫn dọn được
+                # miễn là học viên ở lại không dính đăng ký nào (không thì giữ nguyên tất cả).
+                cursor.execute("SELECT DISTINCT ma_hoc_vien FROM dbo.LichSuChuyenCoSo WHERE ma_hoc_vien LIKE %s", [f"{site}-HV-LAB%"])
+                kept = [row[0] for row in cursor.fetchall()]
+                if kept:
+                    marks = ", ".join(["%s"] * len(kept))
+                    cursor.execute(f"SELECT COUNT(*) FROM dbo.DangKy WHERE ma_hoc_vien IN ({marks})", kept)
+                    if cursor.fetchone()[0]:
+                        self.stdout.write(self.style.WARNING(
+                            f"{site}: LAB students with transfer history still have enrollments. The data is kept; remove it by hand if really needed."))
+                        continue
+                    self.stdout.write(f"{site}: keeping {len(kept)} LAB student(s) that have transfer history (append-only): {', '.join(kept)}")
                 for table, predicate in REMOVE_STEPS:
                     count_sql = f"SELECT COUNT(*) FROM dbo.{table} WHERE {predicate}"
                     cursor.execute(count_sql, [class_pattern(site)])
                     counts[table] = cursor.fetchone()[0]
-                for table, where in (("HocVien", "ma_hoc_vien LIKE %s"), ("PhongHoc", "ma_phong LIKE %s"), ("GiaoVien", "ma_giao_vien LIKE %s")):
+                not_kept = f" AND ma_hoc_vien NOT IN ({', '.join(['%s'] * len(kept))})" if kept else ""
+                for table, where in (("HocVien", "ma_hoc_vien LIKE %s" + not_kept), ("PhongHoc", "ma_phong LIKE %s"), ("GiaoVien", "ma_giao_vien LIKE %s")):
                     kind = {"HocVien": "HV", "PhongHoc": "PH", "GiaoVien": "GV"}[table]
-                    cursor.execute(f"SELECT COUNT(*) FROM dbo.{table} WHERE {where}", [f"{site}-{kind}-LAB%"])
+                    cursor.execute(f"SELECT COUNT(*) FROM dbo.{table} WHERE {where}", [f"{site}-{kind}-LAB%", *(kept if table == "HocVien" else [])])
                     counts[table] = cursor.fetchone()[0]
                 if apply:
                     for table, predicate in REMOVE_STEPS:
                         cursor.execute(f"DELETE FROM dbo.{table} WHERE {predicate}", [class_pattern(site)])
-                    cursor.execute("DELETE FROM dbo.HocVien WHERE ma_hoc_vien LIKE %s", [f"{site}-HV-LAB%"])
+                    cursor.execute("DELETE FROM dbo.HocVien WHERE ma_hoc_vien LIKE %s" + not_kept, [f"{site}-HV-LAB%", *kept])
                     cursor.execute("DELETE FROM dbo.PhongHoc WHERE ma_phong LIKE %s", [f"{site}-PH-LAB%"])
                     cursor.execute("DELETE FROM dbo.GiaoVien WHERE ma_giao_vien LIKE %s", [f"{site}-GV-LAB%"])
             verb = "Removed" if apply else "Would remove"

@@ -12,6 +12,9 @@ Qua service chuyển cơ sở thật của source (`create_transfer_request`, `d
 |---|---|
 | 1. Chuyển `Q1-HV-LAB06` Q1 → TD | Service trả `complete=true, mechanism=2PC`. Nguồn: hồ sơ `da_chuyen_di`, giao dịch `hoan_tat`, đủ sự kiện `xac_nhan_ho_so_dich`, `cap_nhat_ho_so_nguon`, `hoan_tat`. Đích: hồ sơ `dang_hoc`, sự kiện `tao_ho_so_dich` và `hoan_tat`, đúng một thông báo cho nhân viên đích |
 | 2. Đích từ chối: TD có sẵn hồ sơ xung đột cho `Q1-HV-LAB07` | Giao dịch bị hủy với `AcademicConflict` ("Đã tồn tại hồ sơ khác tại cơ sở đích"); **Q1 không đổi một dòng nào**. Gỡ hồ sơ xung đột rồi chạy lại: thành công, `LAB07` ở TD `dang_hoc`, ở Q1 `da_chuyen_di` |
+| 3. Đích **mất kết nối** giữa chừng (mô phỏng từ phía Q1), học viên `Q1-HV-LAB09` | `LS_TD` tạm trỏ sang cổng đóng: chuyển cơ sở trả `AcademicInfrastructureUnavailable` (lỗi hạ tầng, giữ để thử lại), **Q1 vẫn `dang_hoc` và TD chưa có hồ sơ**, chỉ thêm sự kiện `that_bai` ở nguồn. Khôi phục `LS_TD` về địa chỉ thật rồi chạy lại: thành công, Q1 `da_chuyen_di`, TD `dang_hoc` ([offline.json](offline.json), kịch bản [real_dtx_offline.py](../../scripts/real_dtx_offline.py)) |
+
+Ca 3 là **mô phỏng ở tầng Linked Server** (tạm xóa và tạo lại `LS_TD` trỏ sang cổng đóng, như máy TD tắt hoặc ZeroTier rớt khi Q1 gọi sang), không phải tắt dịch vụ SQL Server của TD; lúc chạy, TD vẫn đang hoạt động bình thường. Sau khi chạy, `LS_TD` đã khôi phục và thử lại bằng `BEGIN DISTRIBUTED TRANSACTION` cho kết quả đạt.
 
 ## Phát hiện trong lúc chạy: migration 42 chưa áp lên Q1 và TD
 
@@ -23,10 +26,27 @@ Lần chạy đầu bị hủy với lỗi `CK_ThongBao_doi_tuong`: ràng buộc
 
 Trên **cả hai máy**: `Set-DtcNetworkSetting -DtcName Local -InboundTransactionsEnabled $true -OutboundTransactionsEnabled $true -AuthenticationLevel NoAuth`, khởi động lại `MSDTC` và `MSSQLSERVER` (SQL Server chỉ nạp lại cấu hình DTC khi khởi động), bật nhóm luật firewall "Distributed Transaction Coordinator". Chi tiết ở [runbook](../../../QLTTNN-Chay-Bang-Chung-Site-That.md#2pc). Lỗi dọc đường: *"The transaction manager has disabled its support for remote/network transactions"* khi một máy chưa bật (lúc đầu lệnh được chạy nhầm sang máy khác).
 
+## Chiều ngược TD → Q1 bằng 2PC: đạt, bằng chế độ "kéo" (Q1 điều phối)
+
+Cách đầu (TD điều phối, gọi sang Q1 qua Linked Server `LS_Q1`) **không chạy được**: Q1 chỉ cho đăng nhập Windows nên phải bật chế độ hỗn hợp và tạo tài khoản SQL giới hạn, và dù đã làm đủ (tài khoản, quyền, `LS_Q1` kèm hai ánh xạ đăng nhập, cổng 1433 thông, cùng ProcessID giữa SSMS và ứng dụng) mọi lời gọi từ tài khoản ứng dụng của TD vẫn bị `7416: no login-mapping exists`. Chưa tìm ra nguyên nhân và không cần nữa, vì đã có cách không dùng `LS_Q1`.
+
+**Chế độ "kéo":** site **đích** điều phối. Q1 mở giao dịch phân tán, gọi TD qua `LS_TD` (đã có và đã dùng cho chiều Q1 → TD) để làm phần "nguồn", rồi tự làm phần "đích" cục bộ, rồi commit. Hai thủ tục mới trong migration 50: `sp_chuyen_co_so_nguon_2pc` (phần nguồn, trả hồ sơ học viên qua tham số OUTPUT) và `sp_chuyen_co_so_2pc_tu_dich` (điều phối ở đích). Ứng dụng chọn chế độ này khi có `TRANSFER_2PC_PULL_LINKED_SERVERS_JSON` (đích → nguồn → Linked Server trên đích). Mỗi cặp site chỉ cần **một** Linked Server theo một chiều và không cần tài khoản SQL mới.
+
+Kết quả trên máy thật ([results-pull.json](results-pull.json), kịch bản [real_dtx_pull.py](../../scripts/real_dtx_pull.py)), học viên `Q1-HV-LAB07` (đang ở TD):
+
+| Ca | Kết quả |
+|---|---|
+| 1. Đích từ chối (hồ sơ cũ ở Q1 tạm đặt `dang_hoc`, lệnh luôn khôi phục) | `AcademicConflict`; **TD không đổi một dòng nào** và hồ sơ ở Q1 về lại `da_chuyen_di` |
+| 2. Chuyển thành công TD → Q1 (nhánh quay lại cơ sở cũ) | `complete=true, mechanism=2PC`: TD `da_chuyen_di`, giao dịch `hoan_tat`; Q1 `dang_hoc`, đúng một thông báo cho nhân viên Q1 |
+
+Trước đó, giao dịch `TD-CC-000001` (`Q1-HV-LAB06` quay về Q1) cũng được hoàn tất bằng đường phục hồi tiến (không 2PC) và đạt. Các dòng sự kiện `that_bai` ở TD là dấu vết các lần chạy 2PC thất bại trước đó (lịch sử chỉ thêm).
+
+**Dọn dẹp bảo mật:** `dtx_link` đã gỡ khỏi Q1. Cần đưa Q1 về chế độ chỉ Windows (và khởi động lại SQL Server) và gỡ `LS_Q1` trên TD (`EXEC sp_dropserver 'LS_Q1','droplogins'`); chế độ kéo không dùng cả hai. Bài học: chế độ hỗn hợp trên Q1 cộng cổng 1433 mở trong ZeroTier làm tài khoản SQL thành bề mặt tấn công.
+
 ## Giới hạn
 
 - Hai máy Windows, hai site; chưa có Q7 (SQL Server Linux trong Docker, MS DTC cần cấu hình riêng).
-- Chưa thử lỗi trước/sau commit trên máy thật (đích offline giữa chừng): các ca đó đã đạt trên [hai instance cùng máy](../2026-11-27/README.md).
-- Chưa thử chuyển ngược TD → Q1 (cần Linked Server `LS_Q1` trên TD).
-- Dữ liệu LAB (`Q1-HV-LAB06`, `Q1-HV-LAB07`) nay nằm ở TD và `da_chuyen_di` ở Q1; lịch sử chuyển cơ sở chỉ thêm nên không dọn được. Mã đều có nhãn `LAB`.
+- Ca đích mất kết nối là mô phỏng ở tầng Linked Server; chưa tắt dịch vụ SQL Server của TD thật (cần chủ máy TD). Ca "lỗi ở nguồn sau khi đích đã ghi" đã đạt trên [hai instance cùng máy](../2026-11-27/README.md).
+- Chiều ngược chạy bằng chế độ "kéo" (Q1 điều phối); chưa thử chế độ "kéo" khi TD (nguồn) mất kết nối thật giữa chừng.
+- Dữ liệu LAB: `Q1-HV-LAB09` nằm ở TD (`dang_hoc`) và `da_chuyen_di` ở Q1; `Q1-HV-LAB06` và `Q1-HV-LAB07` đã quay về Q1 (`dang_hoc`, `da_chuyen_di` ở TD); lịch sử chuyển cơ sở chỉ thêm nên không dọn được. Mã đều có nhãn `LAB`.
 - Chưa kiểm tra qua HTTP và giao diện.

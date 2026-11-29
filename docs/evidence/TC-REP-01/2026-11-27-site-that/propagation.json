@@ -1,0 +1,61 @@
+{
+  "run_at": "2026-11-29T20:46:01+07:00",
+  "khoa_hoc": "adadasdads",
+  "ghi_chu": "Học phí +1 đồng tạm thời rồi khôi phục; Q7 offline nên phần Q7 xếp hàng đợi.",
+  "ban_dau": {
+    "Q1": {
+      "hoc_phi_chuan": 10000,
+      "phien_ban": 1
+    },
+    "TD": {
+      "hoc_phi_chuan": 10000,
+      "phien_ban": 1
+    }
+  },
+  "sua_len": {
+    "complete": false,
+    "missing_sites": [
+      "Q7"
+    ],
+    "sites": [
+      "Q1",
+      "TD"
+    ],
+    "doc_lai": {
+      "Q1": {
+        "hoc_phi_chuan": 10001,
+        "phien_ban": 2
+      },
+      "TD": {
+        "hoc_phi_chuan": 10001,
+        "phien_ban": 2
+      }
+    }
+  },
+  "khoi_phuc": {
+    "complete": false,
+    "missing_sites": [
+      "Q7"
+    ],
+    "sites": [
+      "Q1",
+      "TD"
+    ],
+    "doc_lai": {
+      "Q1": {
+        "hoc_phi_chuan": 10000,
+        "phien_ban": 3
+      },
+      "TD": {
+        "hoc_phi_chuan": 10000,
+        "phien_ban": 3
+      }
+    }
+  },
+  "ket_luan": {
+    "lan_truyen_len_TD": true,
+    "khoi_phuc_ca_hai_site": true,
+    "q7_xep_hang_doi": true,
+    "da_khoi_phuc": true
+  }
+}

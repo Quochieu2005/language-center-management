@@ -1,0 +1,38 @@
+{
+  "run_at": "2026-11-29T20:46:56+07:00",
+  "tai_khoan": "Q1-TK-000012",
+  "phien_ban_goc": 1,
+  "ban_dau": {
+    "Q1": 1,
+    "TD": 1
+  },
+  "sau_khi_sua_o_Q1": {
+    "Q1": 2,
+    "TD_truoc_worker": 1,
+    "hang_doi_toi_TD": 1
+  },
+  "worker_lan_1": {
+    "delivered": 2,
+    "deferred": 11
+  },
+  "sau_worker_lan_1": {
+    "Q1": 2,
+    "TD": 2,
+    "hang_doi_toi_TD": 0
+  },
+  "worker_lan_2": {
+    "delivered": 1,
+    "deferred": 11
+  },
+  "sau_khoi_phuc": {
+    "Q1": 1,
+    "TD": 2,
+    "hang_doi_toi_TD": 1
+  },
+  "ket_luan": {
+    "truoc_worker_TD_chua_doi": true,
+    "lan_truyen_len_TD": true,
+    "khoi_phuc_ca_hai_site": false,
+    "da_khoi_phuc": true
+  }
+}
