@@ -1,0 +1,207 @@
+{
+  "run_at": "2026-11-29T19:45:55+07:00",
+  "moi_truong": {
+    "nguon": "Q1 (SQL Server 2022, máy DESKTOP-CK4K90F)",
+    "dich": "TD (SQL Server 2022, máy DESKTOP-N47BBPH)",
+    "co_che": "BEGIN DISTRIBUTED TRANSACTION qua Linked Server LS_TD, MS DTC giữa hai máy thật, NoAuth (workgroup)"
+  },
+  "ca1_thanh_cong": {
+    "transfer_id": "Q1-CC-000001",
+    "truoc": {
+      "nguon_Q1": {
+        "hoc_vien": [
+          [
+            "dang_hoc",
+            null
+          ]
+        ],
+        "su_kien": [
+          "de_nghi",
+          "duyet",
+          "that_bai"
+        ],
+        "thong_bao": 0,
+        "giao_dich": [
+          [
+            "dang_xu_ly",
+            "da_tiep_nhan"
+          ]
+        ]
+      },
+      "dich_TD": {
+        "hoc_vien": [],
+        "su_kien": [],
+        "thong_bao": 0,
+        "giao_dich": []
+      }
+    },
+    "tra_ve": {
+      "transfer_id": "Q1-CC-000001",
+      "status": "hoan_tat",
+      "step": "hoan_tat",
+      "complete": true,
+      "source_site": "Q1",
+      "target_site": "TD",
+      "mechanism": "2PC"
+    },
+    "sau": {
+      "nguon_Q1": {
+        "hoc_vien": [
+          [
+            "da_chuyen_di",
+            null
+          ]
+        ],
+        "su_kien": [
+          "de_nghi",
+          "duyet",
+          "that_bai",
+          "xac_nhan_ho_so_dich",
+          "cap_nhat_ho_so_nguon",
+          "hoan_tat"
+        ],
+        "thong_bao": 0,
+        "giao_dich": [
+          [
+            "hoan_tat",
+            "hoan_tat"
+          ]
+        ]
+      },
+      "dich_TD": {
+        "hoc_vien": [
+          [
+            "dang_hoc",
+            null
+          ]
+        ],
+        "su_kien": [
+          "tao_ho_so_dich",
+          "hoan_tat"
+        ],
+        "thong_bao": 1,
+        "giao_dich": []
+      }
+    }
+  },
+  "ca2_dich_tu_choi_roi_chay_lai": {
+    "transfer_id": "Q1-CC-000002",
+    "truoc": {
+      "nguon_Q1": {
+        "hoc_vien": [
+          [
+            "dang_hoc",
+            null
+          ]
+        ],
+        "su_kien": [
+          "de_nghi",
+          "duyet"
+        ],
+        "thong_bao": 0,
+        "giao_dich": [
+          [
+            "dang_xu_ly",
+            "da_tiep_nhan"
+          ]
+        ]
+      },
+      "dich_TD": {
+        "hoc_vien": [
+          [
+            "dang_hoc",
+            null
+          ]
+        ],
+        "su_kien": [],
+        "thong_bao": 0,
+        "giao_dich": []
+      }
+    },
+    "ket_qua_khi_xung_dot": "AcademicConflict: Đã tồn tại hồ sơ khác tại cơ sở đích; cần đối soát trước khi chuyển.",
+    "sau_khi_xung_dot": {
+      "nguon_Q1": {
+        "hoc_vien": [
+          [
+            "dang_hoc",
+            null
+          ]
+        ],
+        "su_kien": [
+          "de_nghi",
+          "duyet"
+        ],
+        "thong_bao": 0,
+        "giao_dich": [
+          [
+            "dang_xu_ly",
+            "da_tiep_nhan"
+          ]
+        ]
+      },
+      "dich_TD": {
+        "hoc_vien": [
+          [
+            "dang_hoc",
+            null
+          ]
+        ],
+        "su_kien": [],
+        "thong_bao": 0,
+        "giao_dich": []
+      }
+    },
+    "nguon_nguyen_ven": true,
+    "tra_ve_khi_chay_lai": {
+      "transfer_id": "Q1-CC-000002",
+      "status": "hoan_tat",
+      "step": "hoan_tat",
+      "complete": true,
+      "source_site": "Q1",
+      "target_site": "TD",
+      "mechanism": "2PC"
+    },
+    "cuoi": {
+      "nguon_Q1": {
+        "hoc_vien": [
+          [
+            "da_chuyen_di",
+            null
+          ]
+        ],
+        "su_kien": [
+          "de_nghi",
+          "duyet",
+          "xac_nhan_ho_so_dich",
+          "cap_nhat_ho_so_nguon",
+          "hoan_tat"
+        ],
+        "thong_bao": 0,
+        "giao_dich": [
+          [
+            "hoan_tat",
+            "hoan_tat"
+          ]
+        ]
+      },
+      "dich_TD": {
+        "hoc_vien": [
+          [
+            "dang_hoc",
+            null
+          ]
+        ],
+        "su_kien": [
+          "tao_ho_so_dich",
+          "hoan_tat"
+        ],
+        "thong_bao": 1,
+        "giao_dich": []
+      }
+    }
+  },
+  "ket_luan": {
+    "ca1": true,
+    "ca2": true
+  }
+}
