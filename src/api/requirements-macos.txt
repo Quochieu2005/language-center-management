@@ -1,0 +1,9 @@
+-r requirements-common.txt
+
+# macOS 13 cannot install the mssql-python dependency required by
+# mssql-django 2.x. Use the pyodbc backend on older macOS versions.
+mssql-django==1.7.2
+pyodbc==5.5.0
+# cryptography 50.x has no suitable macOS 13 Intel wheel and would require
+# local Rust/OpenSSL build tooling.
+cryptography==44.0.3

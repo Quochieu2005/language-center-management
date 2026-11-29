@@ -19,6 +19,22 @@ Copy-Item .env.example .env
 
 Nếu môi trường đã có Python khác tương thích, thay `py -3.13` bằng launcher/version tương ứng. Không cài package vào Python toàn máy; dependency được cài trong `.venv` của API. Cần cài driver SQL Server tương thích nếu máy API kết nối SQL Server qua ODBC.
 
+## Chạy lần đầu trên macOS 13 trở xuống
+
+macOS cũ dùng bộ dependency riêng vì `mssql-django==2.0.0` yêu cầu driver `mssql-python`, hiện không có bản tương thích cho macOS 13. Không đổi `requirements.txt` của nhóm; file chính vẫn giữ backend mới cho môi trường được hỗ trợ.
+
+```bash
+cd src/api
+/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-macos.txt
+cp .env.example .env
+python manage.py check
+python manage.py runserver 127.0.0.1:8001
+```
+
+Nếu kết nối SQL Server thật, máy Mac vẫn cần cài Microsoft ODBC Driver 18 for SQL Server và cấu hình `.env`. `requirements-macos.txt` chỉ thay backend Python; không thay đổi schema, Site Router hoặc cách kết nối ba database.
+
 `run-local.ps1` khởi chạy API cùng worker đồng bộ tài khoản và `KhoaHoc`. Nếu chạy server bằng `manage.py runserver` hoặc chạy API trong môi trường khác, cần khởi chạy thêm các tiến trình được giám sát `manage.py sync_accounts` và `manage.py sync_courses` để tiếp tục đồng bộ khi site phục hồi.
 
 Khi mở repository ở thư mục gốc bằng VS Code, terminal tích hợp CMD mặc định bắt đầu tại thư mục gốc. Sau khi đã tạo `src/api/.venv`, có thể vào API theo từng bước rồi chạy lệnh như bình thường:
