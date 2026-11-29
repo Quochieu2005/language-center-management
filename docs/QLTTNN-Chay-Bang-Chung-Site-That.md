@@ -29,8 +29,8 @@ Mong đợi: không có dòng `Skipping unreachable site(s)`. Nếu còn, kiểm
 Công cụ [db/tools/apply_migrations.py](../db/tools/apply_migrations.py) chỉ in trạng thái nếu không có `--apply`, và chỉ nhận database tên `QLTTNN_*`.
 
 ```powershell
-& $py db/tools/apply_migrations.py --site Q7 47 48                      # xem trạng thái trước
-& $py db/tools/apply_migrations.py --site Q7 47 48 --apply --backup     # sao lưu COPY_ONLY rồi chạy
+& $py db/tools/apply_migrations.py --site Q7 42 47 48 50                # xem trạng thái trước (Q1 và TD đã có 42 và 50 từ 27/11)
+& $py db/tools/apply_migrations.py --site Q7 42 47 48 50 --apply --backup   # sao lưu COPY_ONLY rồi chạy
 & $py db/tools/apply_migrations.py --site TD 47 48                      # TD đã có 47 và 48: chỉ kiểm tra
 & $py db/tools/apply_migrations.py --site Q1 47 48                      # Q1 cũng kiểm tra
 ```

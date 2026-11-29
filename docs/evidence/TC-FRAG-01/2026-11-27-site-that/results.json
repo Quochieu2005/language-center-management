@@ -1,0 +1,140 @@
+{
+  "run_at": "2026-11-29T19:26:27+07:00",
+  "sites_read": [
+    "Q1",
+    "TD"
+  ],
+  "sites_unreachable": [
+    "Q7"
+  ],
+  "sites": {
+    "Q1": {
+      "database": "QLTTNN_Q1",
+      "sql_server_version": "16.0.1000.6",
+      "site_local_checks": {
+        "total": 17,
+        "enabled_and_trusted": 17
+      },
+      "HocVien": {
+        "rows": 2,
+        "wrong_site": 0
+      },
+      "LopHoc": {
+        "rows": 0,
+        "wrong_site": 0
+      },
+      "GiaoVien": {
+        "rows": 3,
+        "wrong_site": 0
+      },
+      "PhongHoc": {
+        "rows": 2,
+        "wrong_site": 0
+      },
+      "orphans": {
+        "DangKy_without_LopHoc_same_site": 0,
+        "DangKy_without_HocVien_same_site": 0,
+        "BuoiHoc_without_LopHoc_same_site": 0
+      },
+      "DangKy_wrong_site": 0,
+      "DangKy_rows": 0,
+      "open_classes_with_inconsistent_count": 0,
+      "ended_classes_with_inconsistent_count": 0
+    },
+    "TD": {
+      "database": "QLTTNN_TD_MOI",
+      "sql_server_version": "16.0.1000.6",
+      "site_local_checks": {
+        "total": 17,
+        "enabled_and_trusted": 17
+      },
+      "HocVien": {
+        "rows": 120,
+        "wrong_site": 0
+      },
+      "LopHoc": {
+        "rows": 35,
+        "wrong_site": 0
+      },
+      "GiaoVien": {
+        "rows": 25,
+        "wrong_site": 0
+      },
+      "PhongHoc": {
+        "rows": 25,
+        "wrong_site": 0
+      },
+      "orphans": {
+        "DangKy_without_LopHoc_same_site": 0,
+        "DangKy_without_HocVien_same_site": 0,
+        "BuoiHoc_without_LopHoc_same_site": 0
+      },
+      "DangKy_wrong_site": 0,
+      "DangKy_rows": 190,
+      "open_classes_with_inconsistent_count": 0,
+      "ended_classes_with_inconsistent_count": 0
+    }
+  },
+  "negative_tests": [
+    {
+      "site": "Q1",
+      "case": "Học viên có ma_co_so=Q7 ghi vào database của Q1",
+      "rejected": true,
+      "constraint": "CK_HocVien_site_local"
+    },
+    {
+      "site": "Q1",
+      "case": "Lớp có ma_co_so=Q7 ghi vào database của Q1",
+      "rejected": true,
+      "constraint": "CK_PhongHoc_site_local"
+    },
+    {
+      "site": "Q1",
+      "case": "Đăng ký ma_co_so=Q7 trong database của Q1",
+      "rejected": true,
+      "constraint": "CK_DangKy_site_local"
+    },
+    {
+      "site": "TD",
+      "case": "Học viên có ma_co_so=Q1 ghi vào database của TD",
+      "rejected": true,
+      "constraint": "CK_HocVien_site_local"
+    },
+    {
+      "site": "TD",
+      "case": "Lớp có ma_co_so=Q1 ghi vào database của TD",
+      "rejected": true,
+      "constraint": "CK_PhongHoc_site_local"
+    },
+    {
+      "site": "TD",
+      "case": "Đăng ký ma_co_so=Q1 trong database của TD",
+      "rejected": true,
+      "constraint": "CK_DangKy_site_local"
+    }
+  ],
+  "disjoint_ids": {
+    "HocVien": {
+      "total_rows": 122,
+      "duplicate_ids_across_sites": [],
+      "reconstructed_equals_sum": true
+    },
+    "LopHoc": {
+      "total_rows": 35,
+      "duplicate_ids_across_sites": [],
+      "reconstructed_equals_sum": true
+    },
+    "GiaoVien": {
+      "total_rows": 28,
+      "duplicate_ids_across_sites": [],
+      "reconstructed_equals_sum": true
+    },
+    "PhongHoc": {
+      "total_rows": 27,
+      "duplicate_ids_across_sites": [],
+      "reconstructed_equals_sum": true
+    }
+  },
+  "negative_all_rejected": true,
+  "verdict": true
+}
