@@ -1,0 +1,103 @@
+{
+  "run_at": "2026-11-29T19:56:48+07:00",
+  "transfer_id": "Q1-CC-000003",
+  "mo_phong": "LS_TD tạm trỏ sang cổng đóng ở máy cục bộ (không động tới máy TD)",
+  "truoc": {
+    "nguon_Q1": {
+      "hoc_vien": [
+        [
+          "dang_hoc"
+        ]
+      ],
+      "su_kien_ho_so": [
+        "de_nghi",
+        "duyet"
+      ],
+      "giao_dich": [
+        [
+          "dang_xu_ly",
+          "da_tiep_nhan"
+        ]
+      ]
+    },
+    "dich_TD": {
+      "hoc_vien": [],
+      "su_kien_ho_so": [],
+      "giao_dich": []
+    }
+  },
+  "ket_qua_khi_mat_ket_noi": "AcademicInfrastructureUnavailable (hạ tầng chưa sẵn sàng, giữ để thử lại)",
+  "sau_khi_mat_ket_noi": {
+    "nguon_Q1": {
+      "hoc_vien": [
+        [
+          "dang_hoc"
+        ]
+      ],
+      "su_kien_ho_so": [
+        "de_nghi",
+        "duyet",
+        "that_bai"
+      ],
+      "giao_dich": [
+        [
+          "dang_xu_ly",
+          "da_tiep_nhan"
+        ]
+      ]
+    },
+    "dich_TD": {
+      "hoc_vien": [],
+      "su_kien_ho_so": [],
+      "giao_dich": []
+    }
+  },
+  "ho_so_nguon_nguyen_ven": true,
+  "dich_khong_co_ho_so_khi_loi": true,
+  "tra_ve_khi_chay_lai": {
+    "transfer_id": "Q1-CC-000003",
+    "status": "hoan_tat",
+    "step": "hoan_tat",
+    "complete": true,
+    "source_site": "Q1",
+    "target_site": "TD",
+    "mechanism": "2PC"
+  },
+  "cuoi": {
+    "nguon_Q1": {
+      "hoc_vien": [
+        [
+          "da_chuyen_di"
+        ]
+      ],
+      "su_kien_ho_so": [
+        "de_nghi",
+        "duyet",
+        "that_bai",
+        "xac_nhan_ho_so_dich",
+        "cap_nhat_ho_so_nguon",
+        "hoan_tat"
+      ],
+      "giao_dich": [
+        [
+          "hoan_tat",
+          "hoan_tat"
+        ]
+      ]
+    },
+    "dich_TD": {
+      "hoc_vien": [
+        [
+          "dang_hoc"
+        ]
+      ],
+      "su_kien_ho_so": [
+        "tao_ho_so_dich",
+        "hoan_tat"
+      ],
+      "giao_dich": []
+    }
+  },
+  "ls_td_da_khoi_phuc": true,
+  "ket_luan": true
+}

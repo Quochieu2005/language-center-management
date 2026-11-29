@@ -121,7 +121,7 @@ src/api/.venv/Scripts/python.exe db/tools/cloudinary_audit.py [--out orphans.jso
 
 ## Bổ sung khi nâng cấp DB hiện có
 
-- Sao lưu từng DB và kiểm tra bản sao lưu trước khi sửa. Không chạy lại schema 01 trên DB có bảng.
+- Sao lưu từng DB và kiểm tra bản sao lưu trước khi sửa. Không chạy lại schema 01 trên DB có bảng. `RESTORE VERIFYONLY` cần quyền `CREATE DATABASE` nên chạy bằng tài khoản Windows quản trị, không phải tài khoản ứng dụng; đã kiểm chứng cho Q1 và TD: [BACKUP-VERIFY](../docs/evidence/BACKUP-VERIFY/2026-11-29/README.md).
 - Thiếu `TaiKhoan.google_subject`/`facebook_subject`: chạy migration 27. SQL phụ thuộc cột mới được biên dịch sau khi thêm cột; bảng OAuth cũ chỉ được bỏ sau khi chuyển và kiểm tra dữ liệu.
 - Thiếu `PhieuThu.ma_phieu_goc`/`khoa_idempotency`: chạy migration 40. Script thêm cấu trúc, không đổi số tiền hay lịch sử phiếu cũ.
 - Chạy 43 sau 39, rồi 44; xác minh bằng 04 và `verification/01_site_fragment_readonly.sql`. Hiện cần **17 CHECK site**: 16 từ migration 30 và CHECK liên hệ từ 43. Có dòng sai thì dừng để đối soát.
@@ -167,7 +167,7 @@ Các site thật hầu như chưa có lớp và đăng ký, nên TC-FRAG, TC-CON
 - Đăng ký đi qua đúng service `register_student_to_class`, nên học phí và kỳ đóng được tạo như khi chạy thật. Quy tắc thật của hệ thống: mỗi học viên chỉ có **một đăng ký hiệu lực cho mỗi khóa học**, nên mỗi học viên LAB chưa đăng ký chỉ dùng được cho một lớp của khóa đó.
 - Lệnh **không ghi danh mục dùng chung** (`MonHoc`, `KhoaHoc`) vì đã có Publication; nó dùng một khóa học mà mọi site đích đều đã có (`--course` để chọn). Nếu chưa có, hãy tạo khóa học qua trang admin trước để nó nhân bản.
 - Site không truy cập được bị bỏ qua và lệnh báo tên. Chạy lại cho riêng site đó sau (`--sites Q7`); mỗi site chỉ nạp một lần, chạy lại sẽ báo đã có và không tạo thêm. Nên nạp cùng lúc khi mọi site đã lên để chọn được khóa học chung.
-- Khi xóa, mọi lệnh bị giới hạn theo mã `LAB`. Nếu học viên LAB đã có lịch sử chuyển cơ sở (append-only, sau TC-DTX) thì lệnh giữ nguyên dữ liệu của site đó và cảnh báo. `Logs` vẫn giữ các dòng nhật ký đăng ký.
+- Khi xóa, mọi lệnh bị giới hạn theo mã `LAB`. Lịch sử chuyển cơ sở là append-only, nên học viên LAB đã có lịch sử (sau TC-DTX) **ở lại** và lệnh in tên họ; phần LAB còn lại (lớp, đăng ký, phòng, giáo viên, học viên khác) vẫn bị xóa. Nếu học viên ở lại còn đăng ký thì lệnh giữ nguyên toàn bộ dữ liệu của site đó và cảnh báo. `Logs` vẫn giữ các dòng nhật ký đăng ký.
 - Đã kiểm tra trên hai database tạm (nạp, nạp lại, xóa, nạp lại; dữ liệu không mang nhãn LAB còn nguyên). Chưa chạy `--apply` trên site thật.
 
 ### TC-SITE-01 / TC-FRAG-01

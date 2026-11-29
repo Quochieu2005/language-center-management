@@ -1,0 +1,66 @@
+{
+  "run_at": "2026-11-29T20:27:41+07:00",
+  "transfer_id": "TD-CC-000001",
+  "moi_truong": {
+    "nguon": "TD (DESKTOP-N47BBPH)",
+    "dich": "Q1 (DESKTOP-CK4K90F)",
+    "co_che": "2PC qua MS DTC, LS_Q1 trên TD, tài khoản dtx_link chỉ gọi một thủ tục"
+  },
+  "truoc": {
+    "nguon_TD": {
+      "hoc_vien": [
+        [
+          "dang_hoc",
+          null
+        ]
+      ],
+      "so_ho_so": 1
+    },
+    "dich_Q1": {
+      "hoc_vien": [
+        [
+          "da_chuyen_di",
+          null
+        ]
+      ],
+      "so_ho_so": 1
+    }
+  },
+  "loi": "AcademicInfrastructureUnavailable: ",
+  "sau": {
+    "nguon_TD": {
+      "hoc_vien": [
+        [
+          "dang_hoc",
+          null
+        ]
+      ],
+      "so_ho_so": 1,
+      "su_kien": [
+        "de_nghi",
+        "duyet",
+        "that_bai"
+      ],
+      "giao_dich": [
+        [
+          "dang_xu_ly",
+          "da_tiep_nhan"
+        ]
+      ],
+      "thong_bao": 0
+    },
+    "dich_Q1": {
+      "hoc_vien": [
+        [
+          "da_chuyen_di",
+          null
+        ]
+      ],
+      "so_ho_so": 1,
+      "su_kien": [],
+      "giao_dich": [],
+      "thong_bao": 0
+    }
+  },
+  "ket_luan": false
+}

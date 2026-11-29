@@ -813,6 +813,42 @@ def _two_phase_link(source_site: str, target_site: str) -> str | None:
     return str(linked) if linked else None
 
 
+def _two_phase_pull_link(source_site: str, target_site: str) -> str | None:
+    """Linked server on the TARGET that reaches the source, when the target coordinates the transfer (pull mode)."""
+    links = getattr(settings, "TRANSFER_2PC_PULL_LINKED_SERVERS", {}) or {}
+    linked = (links.get(target_site) or {}).get(source_site)
+    return str(linked) if linked else None
+
+
+def _raise_two_phase_error(exc: DatabaseError) -> None:
+    text = " ".join(str(arg) for arg in exc.args)
+    found = re.search(r"\((51\d{3})\)", text)
+    if found and found.group(1) in _TWO_PHASE_CONFLICT_CODES:
+        message = re.search(r"\[SQL Server\](.*?)\s*\(51\d{3}\)", text, re.S)
+        raise AcademicConflict((message.group(1).strip() if message else "Giao dịch phân tán bị từ chối; dữ liệu giữ nguyên.")) from exc
+    raise AcademicInfrastructureUnavailable from exc
+
+
+def _execute_two_phase_pull(snapshot: dict[str, Any], actor_id: str, linked_server: str) -> None:
+    """Same all-or-nothing transfer, but the TARGET site opens the distributed transaction and reaches the source through its own
+    linked server (no linked server from the source to the target is needed)."""
+    source_site = str(snapshot["source_site"])
+    target_site = str(snapshot["target_site"])
+    target_alias = get_site_database_alias(target_site)
+    source_db = str(connections[get_site_database_alias(source_site)].settings_dict["NAME"])
+    base_slug = make_slug(str(snapshot["full_name"]), snapshot["slug"], max_length=160)
+    try:
+        with connections[target_alias].cursor() as cursor:
+            cursor.execute(
+                "SET NOCOUNT ON; EXEC dbo.sp_chuyen_co_so_2pc_tu_dich @ma_chuyen = %s, @linked_server = %s, "
+                "@db_nguon = %s, @slug_goc = %s, @actor = %s",
+                [snapshot["transfer_id"], linked_server, source_db, base_slug, actor_id],
+            )
+            cursor.fetchall()
+    except DatabaseError as exc:
+        _raise_two_phase_error(exc)
+
+
 def _execute_two_phase(snapshot: dict[str, Any], actor_id: str, linked_server: str) -> None:
     """Move the whole transfer in ONE distributed transaction (MS DTC): the destination profile and the source updates
     commit together or not at all, so no state exists where the student is half moved."""
@@ -830,11 +866,7 @@ def _execute_two_phase(snapshot: dict[str, Any], actor_id: str, linked_server: s
             )
             cursor.fetchall()
     except DatabaseError as exc:
-        found = re.search(r"\((51\d{3})\)", " ".join(str(arg) for arg in exc.args))
-        if found and found.group(1) in _TWO_PHASE_CONFLICT_CODES:
-            message = re.search(r"\[SQL Server\](.*?)\s*\(51\d{3}\)", " ".join(str(arg) for arg in exc.args), re.S)
-            raise AcademicConflict((message.group(1).strip() if message else "Giao dịch phân tán bị từ chối; dữ liệu giữ nguyên.")) from exc
-        raise AcademicInfrastructureUnavailable from exc
+        _raise_two_phase_error(exc)
 
 
 @translate_database_errors
@@ -850,8 +882,12 @@ def execute_approved_transfer(*, source_site: str, transfer_id: str, actor_id: s
     _active_destination(str(snapshot["source_site"]), str(snapshot["target_site"]))
     try:
         linked_server = _two_phase_link(str(snapshot["source_site"]), str(snapshot["target_site"]))
-        if step == "da_tiep_nhan" and linked_server:
-            _execute_two_phase(snapshot, actor_id, linked_server)
+        pull_link = None if linked_server else _two_phase_pull_link(str(snapshot["source_site"]), str(snapshot["target_site"]))
+        if step == "da_tiep_nhan" and (linked_server or pull_link):
+            if linked_server:
+                _execute_two_phase(snapshot, actor_id, linked_server)
+            else:
+                _execute_two_phase_pull(snapshot, actor_id, pull_link)
             return {
                 "transfer_id": transfer_id, "status": "hoan_tat", "step": "hoan_tat", "complete": True,
                 "source_site": str(snapshot["source_site"]), "target_site": str(snapshot["target_site"]),
