@@ -221,6 +221,31 @@ class SharedCourseReplicationTests(SimpleTestCase):
     @override_settings(AUTH_SESSION_SITE_CODE="Q1")
     @patch.object(course_services, "_apply_site")
     @patch.object(course_services, "_read_site_course")
+    def test_ack_site_that_moved_on_through_later_edits_is_not_a_conflict(self, read, apply):
+        """Two edits queued while Q7 was down: replaying the first must not fail just because Q1/TD already hold the later version."""
+        course = {key: value for key, value in self._course().items() if key != "phien_ban"}
+        request_hash = hashlib.sha256(course_services._json({
+            "action": "tao", "slug": course["slug"], "payload": course,
+        }).encode("utf-8")).hexdigest()
+        after = self._course()
+        later = {**after, "phien_ban": after["phien_ban"] + 2, "hoc_phi_chuan": after["hoc_phi_chuan"] + 1}
+        ack = {"record_id": after["ma_khoa_hoc"], "action": "tao", "before": None,
+               "after": after, "request_hash": request_hash}
+        read.side_effect = lambda site, **_kwargs: (later.copy(), ack) if site in {"Q1", "TD"} else (None, None)
+        self._seed_operation(key="course-create-003", action="tao", request_hash=request_hash,
+                             before=None, after=after, pending=("Q7",))
+
+        result = course_services.create_shared_course(
+            course=course, idempotency_key="course-create-003", actor_id="Q1-TK-1"
+        )
+
+        self.assertTrue(result["complete"])
+        apply.assert_called_once()
+        self.assertEqual(apply.call_args.kwargs["site"], "Q7")
+
+    @override_settings(AUTH_SESSION_SITE_CODE="Q1")
+    @patch.object(course_services, "_apply_site")
+    @patch.object(course_services, "_read_site_course")
     def test_update_increments_version_and_replicates_to_all_sites(self, read, apply):
         before = self._course()
         read.return_value = (before, None)

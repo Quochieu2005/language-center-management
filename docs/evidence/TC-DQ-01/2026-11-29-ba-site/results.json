@@ -1,0 +1,65 @@
+{
+  "run_at": "2026-11-29T22:22:19+07:00",
+  "note": "Q7 và TD mất kết nối thật tại thời điểm chạy (không mô phỏng); không đổi dữ liệu.",
+  "tcp_reachability": {
+    "Q1": "reachable",
+    "Q7": "reachable",
+    "TD": "reachable"
+  },
+  "direct_sql_active_students": {
+    "Q1": 4,
+    "Q7": 0,
+    "TD": 107
+  },
+  "global_query_first_call": {
+    "seconds": 0.23,
+    "complete": true,
+    "missing_sites": [],
+    "total_active_students": 111,
+    "per_site": {
+      "Q1": 4,
+      "Q7": 0,
+      "TD": 107
+    }
+  },
+  "global_query_second_call": {
+    "seconds": 0.16,
+    "complete": true,
+    "missing_sites": [],
+    "total_active_students": 111,
+    "note": "Gọi lại ngay: site vừa mất kết nối được bỏ qua tức thì (SITE_UNREACHABLE_COOLDOWN_SECONDS)."
+  },
+  "local_query_on_reachable_sites": {
+    "Q1": {
+      "complete": true,
+      "total_active_students": 4
+    },
+    "Q7": {
+      "complete": true,
+      "total_active_students": 0
+    },
+    "TD": {
+      "complete": true,
+      "total_active_students": 107
+    }
+  },
+  "http_public_endpoints": {
+    "courses": {
+      "status": 200,
+      "seconds": 2.18,
+      "complete": true,
+      "missing_sites": [],
+      "inconsistent_sites": [],
+      "count": 3
+    },
+    "blog_articles": {
+      "status": 200,
+      "seconds": 2.26,
+      "complete": true,
+      "missing_sites": [],
+      "inconsistent_sites": [],
+      "count": 3
+    }
+  },
+  "verdict": false
+}

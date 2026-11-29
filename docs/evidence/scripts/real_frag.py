@@ -62,10 +62,15 @@ for site in up:
     r = c.fetchone()
     info["site_local_checks"] = {"total": int(r[0]), "enabled_and_trusted": int(r[1] or 0)}
     for table, key in (("HocVien", "ma_hoc_vien"), ("LopHoc", "ma_lop"), ("GiaoVien", "ma_giao_vien"), ("PhongHoc", "ma_phong")):
-        c.execute(f"SELECT {key}, ma_co_so FROM dbo.{table}")
+        c.execute(f"SELECT {key}, ma_co_so FROM dbo.{table}" + (" WHERE trang_thai <> 'da_chuyen_di'" if table == "HocVien" else ""))
         rows = c.fetchall()
+        # Học viên: chỉ tính bản HIỆN HÀNH. Sau khi chuyển cơ sở, site nguồn giữ một bản lịch sử `da_chuyen_di` (đúng thiết kế),
+        # nên cùng một mã có thể nằm ở hai site; điều cần đúng là mỗi mã chỉ có MỘT bản hiện hành.
         ids[table][site] = [str(a) for a, _ in rows]
         info[table] = {"rows": len(rows), "wrong_site": sum(1 for _, b in rows if b != site)}
+        if table == "HocVien":
+            c.execute("SELECT COUNT(*) FROM dbo.HocVien WHERE trang_thai = 'da_chuyen_di'")
+            info[table]["ban_lich_su_da_chuyen_di"] = int(c.fetchone()[0])
     for table, parent, fk in (("DangKy", "LopHoc", "ma_lop"), ("DangKy", "HocVien", "ma_hoc_vien"), ("BuoiHoc", "LopHoc", "ma_lop")):
         c.execute(f"SELECT COUNT(*) FROM dbo.{table} t LEFT JOIN dbo.{parent} p ON p.{fk}=t.{fk} AND p.ma_co_so=t.ma_co_so WHERE p.{fk} IS NULL")
         info.setdefault("orphans", {})[f"{table}_without_{parent}_same_site"] = int(c.fetchone()[0])
