@@ -140,7 +140,7 @@ Bố trí máy tại thời điểm viết: Q1 trên máy Windows của Quốc H
 
 ### 3.3. Cài hệ quản trị CSDL
 
-Sao lưu COPY_ONLY trước mỗi lần áp migration, và bản sao lưu của Q1 và TD đã được kiểm chứng đọc lại bằng `RESTORE VERIFYONLY ... WITH CHECKSUM` ([BACKUP-VERIFY](evidence/BACKUP-VERIFY/2026-11-29/README.md)); chưa thử khôi phục sang database khác. DBMS: Microsoft SQL Server; quản trị bằng SSMS. Ba cơ sở dữ liệu `QLTTNN_Q1`, `QLTTNN_Q7` và `QLTTNN_TD_MOI` (TD) cùng một schema (`db/01_create_schema.sql` và các migration). Đã ghi nhận TD chạy SQL Server 16.0.1000.6. Q1 chạy SQL Server 2022 (16.0.1000.6, Developer Edition, RTM; đọc từ máy ngày 27/11/2026). `[CẦN BỔ SUNG]` Phiên bản và edition của Q7 (SQL Server trên Docker). `[CẦN ẢNH E-3.3-01]` Phiên bản từng instance và danh sách bảng cùng cấu trúc ở cả ba cơ sở dữ liệu. Trạng thái: **MỘT PHẦN**.
+Sao lưu COPY_ONLY trước mỗi lần áp migration, và bản sao lưu của Q1 và TD đã được kiểm chứng đọc lại bằng `RESTORE VERIFYONLY ... WITH CHECKSUM` ([BACKUP-VERIFY](evidence/BACKUP-VERIFY/2026-11-29/README.md)); chưa thử khôi phục sang database khác. DBMS: Microsoft SQL Server; quản trị bằng SSMS. Ba cơ sở dữ liệu `QLTTNN_Q1`, `QLTTNN_Q7` và `QLTTNN_TD_MOI` (TD) cùng một schema (`db/01_create_schema.sql` và các migration). Đã ghi nhận TD chạy SQL Server 16.0.1000.6. Q1 chạy SQL Server 2022 (16.0.1000.6, Developer Edition, RTM; đọc từ máy ngày 27/11/2026). Q7 (SQL Server trên Linux trong Docker, instance `sql-q7`) chạy SQL Server 2022 `16.0.4325.4`, Developer Edition (đọc từ máy ngày 29/11/2026). `[CẦN ẢNH E-3.3-01]` Phiên bản từng instance và danh sách bảng cùng cấu trúc ở cả ba cơ sở dữ liệu. Trạng thái: **MỘT PHẦN**.
 
 ### 3.4. Kiểm tra dịch vụ Agent
 

@@ -102,6 +102,14 @@ python db/tools/apply_migrations.py --site Q7 47 48 --apply --backup   # sao lư
 
 Số `31` trùng hai file, nên dùng tên file. Đã kiểm tra trên database tạm (chạy, chạy lại, số trùng, site không tồn tại). Kịch bản dùng công cụ này cho Q7 và TD: [QLTTNN-Chay-Bang-Chung-Site-That.md](../docs/QLTTNN-Chay-Bang-Chung-Site-That.md).
 
+## So schema một site với site tham chiếu
+
+[tools/schema_diff.py](tools/schema_diff.py) chỉ đọc: liệt kê bảng, cột, ràng buộc CHECK, khóa ngoại, chỉ mục, trigger, sequence và thủ tục mà site cần kiểm còn thiếu so với Q1 (bỏ các đối tượng hệ thống của replication và các đối tượng chỉ có ở authority). Tài khoản ứng dụng chỉ thấy đối tượng nó có quyền nên có thể báo thiếu oan; chạy bằng `MIGRATION_ADMIN_USER` và `MIGRATION_ADMIN_PASSWORD` để thấy đủ. `apply_migrations.py` cũng đọc hai biến này khi tài khoản ứng dụng không đủ quyền (Q7, TD).
+
+```powershell
+src/api/.venv/Scripts/python.exe db/tools/schema_diff.py --site Q7
+```
+
 ## Đối soát một bài Blog lệch giữa các site
 
 Ứng dụng từ chối sửa một bài khi bản sao giữa các site khác nhau. [tools/blog_reconcile.py](tools/blog_reconcile.py) chép các cột nội dung (tiêu đề, tóm tắt, nội dung, thời lượng đọc, trạng thái, ngày xuất bản, ảnh bìa) của **một** bài từ authority sang site lệch, trong một transaction cục bộ, và ghi một dòng audit vào `Logs` của site đó. Mặc định chỉ in chỗ khác; chỉ ghi khi có `--apply`; không đổi mã, danh mục hay thời gian của site đích.
