@@ -1,6 +1,6 @@
 # TC-SYNC-01 — Sửa Blog trên Q1 thật khi Q7 và TD mất kết nối (27/11/2026)
 
-**Kết quả:** phần **mất kết nối** đạt trên Q1 thật. **Phần phục hồi chưa chạy**, vì Q7 và TD vẫn offline.
+**Kết quả:** đạt cả hai phần trên site thật: **mất kết nối** (27/11, trên Q1, Q7 và TD offline) và **phục hồi** (29/11, Q7 mở lại).
 
 ## Cách chạy
 
@@ -20,12 +20,15 @@
 
 ## Trạng thái dữ liệu để lại
 
-Bài và danh mục mang nhãn LAB, bài ở trạng thái **nháp** nên không hiển thị công khai. **Không dọn** có chủ ý: 4 mục trong hàng đợi chính là đầu vào của phần phục hồi.
+Bài và danh mục mang nhãn LAB, bài ở trạng thái **nháp**. Được giữ có chủ ý làm đầu vào cho phần phục hồi; **đã dọn** sau khi phục hồi (xem dưới).
 
-Khi Q7 và TD lên, chạy `sync_blog` (hoặc `reconcile_pending_blog_writes`), kỳ vọng hàng đợi về 0 và hai site có bài `lab-bai-ev` với tiêu đề "lần 2"; sau đó xóa bài và danh mục bằng `write_blog` (hành động `xoa`) để dọn ở cả ba site.
+## Phục hồi (29/11/2026): đạt
+
+Khi Q7 mở lại, một lượt `reconcile_pending_blog_writes` **hoàn tất cả 4 mục** (tạo danh mục, tạo bài, hai lần sửa) theo đúng thứ tự, hàng đợi Blog về **0**. Ba site Q1, TD, Q7 cùng có bài `lab-bai-ev` với tiêu đề của **lần sửa thứ hai**, đúng kết quả cuối mong đợi. Sau đó dọn bài LAB và danh mục LAB ở **cả ba site** qua đường ghi Blog (xóa bài trước, danh mục sau); ba site hết dữ liệu LAB, hàng đợi vẫn 0. Kịch bản [real_sync_recovery.py](../../scripts/real_sync_recovery.py), kết quả [phuc-hoi.json](phuc-hoi.json). Cùng lúc worker `sync_accounts` giao 11 tài khoản chờ cho Q7.
+
+Điều này hoàn tất TC-SYNC-01 trên site thật: mất kết nối (27/11, hai site tắt) → hai lần sửa xếp hàng → site lên lại → hội tụ.
 
 ## Giới hạn
 
-- Chưa có bằng chứng phục hồi trên site thật (phần đó có trên database tạm: [bản 26/11](../2026-11-26/README.md)).
-- Chưa kiểm tra `TaiKhoan` và `KhoaHoc`.
-- Blog ở TD và Q7 có thể đã lệch Q1 từ trước (xem UI-CHECK). Bài LAB mới không phụ thuộc điều đó, nhưng bước sửa sau khi phục hồi có thể bị từ chối nếu hai site đó có cùng slug khác nội dung.
+- `TaiKhoan` và `KhoaHoc` được kiểm riêng trong [TC-REP-01](../../TC-REP-01/2026-11-29-ba-site/README.md).
+- Blog ở TD và Q7 từng lệch Q1 ở bài `bat-dau-hoc-ngoai-ngu` từ trước; đã đối soát bằng `blog_reconcile.py` (TD ngày 27/11, Q7 ngày 29/11). Bài LAB mới không phụ thuộc điều đó.

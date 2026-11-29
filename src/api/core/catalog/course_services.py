@@ -700,7 +700,10 @@ def _resume_course_operation(
                     event, action=operation["action"], course_id=after["ma_khoa_hoc"],
                     request_hash=operation["request_hash"],
                 )
-                if event_before != before or event_after != after or current != after:
+                # The ACK proves this operation was applied here. A site that already ACKed may legitimately have moved on
+                # through LATER queued edits of the same course (same situation as the blog queue), so it is not compared
+                # with `after` again; only the ACK itself must match this request.
+                if event_before != before or event_after != after:
                     raise SharedCatalogConflict("ACK khóa học không khớp yêu cầu đang chờ.")
             else:
                 if current != before:

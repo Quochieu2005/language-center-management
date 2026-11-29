@@ -1,0 +1,85 @@
+{
+  "run_at": "2026-11-29T22:20:23+07:00",
+  "ghi_chu_worker": "Worker hoàn tất 4/4 mục, hàng đợi Blog về 0; hàng đợi tài khoản tới Q7 giao hết 11 tài khoản (quan sát lúc chạy worker).",
+  "hang_doi_blog_hien_tai": {
+    "pending_count": 0,
+    "review_count": 0
+  },
+  "hoi_tu": {
+    "Q1": {
+      "bai_lab": [
+        [
+          "LAB sua lan 2 khi Q7 va TD mat ket noi",
+          "nhap"
+        ]
+      ],
+      "danh_muc_lab": [
+        "lab-ev"
+      ],
+      "tong_bai": 4
+    },
+    "TD": {
+      "bai_lab": [
+        [
+          "LAB sua lan 2 khi Q7 va TD mat ket noi",
+          "nhap"
+        ]
+      ],
+      "danh_muc_lab": [
+        "lab-ev"
+      ],
+      "tong_bai": 4
+    },
+    "Q7": {
+      "bai_lab": [
+        [
+          "LAB sua lan 2 khi Q7 va TD mat ket noi",
+          "nhap"
+        ]
+      ],
+      "danh_muc_lab": [
+        "lab-ev"
+      ],
+      "tong_bai": 4
+    }
+  },
+  "hoi_tu_xac_nhan": {
+    "ca_ba_site_co_bai": true,
+    "cung_tieu_de_lan_2": true,
+    "tieu_de": "LAB sua lan 2 khi Q7 va TD mat ket noi"
+  },
+  "xoa_bai": {
+    "complete": true,
+    "missing_sites": []
+  },
+  "xoa_danh_muc": {
+    "complete": true,
+    "missing_sites": []
+  },
+  "sau_khi_don": {
+    "Q1": {
+      "bai_lab": [],
+      "danh_muc_lab": [],
+      "tong_bai": 3
+    },
+    "TD": {
+      "bai_lab": [],
+      "danh_muc_lab": [],
+      "tong_bai": 3
+    },
+    "Q7": {
+      "bai_lab": [],
+      "danh_muc_lab": [],
+      "tong_bai": 3
+    }
+  },
+  "hang_doi_blog_sau": {
+    "pending_count": 0,
+    "review_count": 0
+  },
+  "ket_luan": {
+    "hoi_tu_ca_ba_site": true,
+    "da_don_ca_ba_site": true,
+    "hang_doi_ve_0": true
+  }
+}

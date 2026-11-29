@@ -1,0 +1,97 @@
+{
+  "run_at": "2026-11-29T22:20:53+07:00",
+  "sites_read": [
+    "Q1",
+    "Q7",
+    "TD"
+  ],
+  "sites_unreachable": [],
+  "tables": {
+    "CoSo": {
+      "per_site": {
+        "Q1": {
+          "rows": 3,
+          "checksum": -935343322,
+          "columns_compared": 7
+        },
+        "Q7": {
+          "rows": 3,
+          "checksum": -935343322,
+          "columns_compared": 7
+        },
+        "TD": {
+          "rows": 3,
+          "checksum": -935343322,
+          "columns_compared": 7
+        }
+      },
+      "identical": true
+    },
+    "MonHoc": {
+      "per_site": {
+        "Q1": {
+          "rows": 3,
+          "checksum": 1765704946,
+          "columns_compared": 5
+        },
+        "Q7": {
+          "rows": 3,
+          "checksum": 1765704946,
+          "columns_compared": 5
+        },
+        "TD": {
+          "rows": 3,
+          "checksum": 1765704946,
+          "columns_compared": 5
+        }
+      },
+      "identical": true
+    },
+    "KhoaHoc": {
+      "per_site": {
+        "Q1": {
+          "rows": 3,
+          "checksum": 482399126,
+          "columns_compared": 10
+        },
+        "Q7": {
+          "rows": 3,
+          "checksum": 482399126,
+          "columns_compared": 10
+        },
+        "TD": {
+          "rows": 3,
+          "checksum": 482399126,
+          "columns_compared": 10
+        }
+      },
+      "identical": true
+    },
+    "TaiKhoan": {
+      "per_site": {
+        "Q1": {
+          "rows": 11,
+          "checksum": 1040376785,
+          "columns_compared": 15
+        },
+        "Q7": {
+          "rows": 11,
+          "checksum": 1040376785,
+          "columns_compared": 15
+        },
+        "TD": {
+          "rows": 11,
+          "checksum": 1040376785,
+          "columns_compared": 15
+        }
+      },
+      "identical": true
+    }
+  },
+  "all_identical": true,
+  "excluded_columns": [
+    "cap_nhat_luc",
+    "ngay_tao"
+  ],
+  "note": "MonHoc nhân bản bằng SQL Server transactional replication; KhoaHoc, TaiKhoan bằng cơ chế ứng dụng. Đây là đối chiếu trạng thái tại một thời điểm; chưa thử sửa một dòng rồi xem lan truyền."
+}
