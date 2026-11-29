@@ -1,9 +1,2 @@
-Django==6.0.9
-djangorestframework==3.17.2
-drf-spectacular[sidecar]==0.30.0
-drf-spectacular-sidecar==2026.10.1
+-r requirements-common.txt
 mssql-django==2.0.0
-django-cors-headers==4.9.0
-python-dotenv==1.2.4
-bcrypt==5.0.0
-google-auth[requests]==2.62.1
