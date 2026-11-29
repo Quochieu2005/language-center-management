@@ -30,7 +30,7 @@ Một điểm tùy chọn đi kèm mục 3: làm thêm demo Publication có bộ
 | Site | Máy | Chủ máy | SQL Server | Ghi chú |
 |---|---|---|---|---|
 | Q1 | `DESKTOP-CK4K90F`, Windows, đăng nhập Windows | Quốc Hiếu | SQL Server 2022, `16.0.1000.6`, Developer Edition (64-bit), RTM (đọc từ máy ngày 27/11/2026) | Authority xác thực, Publisher của `MonHoc` |
-| Q7 | SQL Server trên Linux trong Docker, trên máy Mac, instance `sql-q7` | Minh Khôi (theo `QLTTNN-Lam-Viec-Nhom.md`) | **chưa biết** — chạy `SELECT @@VERSION` | Cần xác nhận máy |
+| Q7 | SQL Server trên Linux trong Docker, trên máy Mac, instance `sql-q7` | Minh Khôi (theo `QLTTNN-Lam-Viec-Nhom.md`) | SQL Server 2022, `16.0.4325.4`, Developer Edition (64-bit) (đọc từ máy ngày 29/11/2026) | Cần xác nhận máy |
 | TD | `DESKTOP-N47BBPH`, database `QLTTNN_TD_MOI`, đăng nhập user/mật khẩu | Minh Đức (theo `QLTTNN-Lam-Viec-Nhom.md`) | SQL Server 16.0.1000.6 (đã ghi nhận trước đó) | Nhiều tài liệu cũ ghi TD cùng máy Q1; bản đúng là máy riêng. Cần xác nhận |
 
 Câu lệnh lấy phiên bản trên mỗi máy:

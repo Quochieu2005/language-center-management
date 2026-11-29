@@ -28,11 +28,28 @@ Mong đợi: không có dòng `Skipping unreachable site(s)`. Nếu còn, kiểm
 
 Công cụ [db/tools/apply_migrations.py](../db/tools/apply_migrations.py) chỉ in trạng thái nếu không có `--apply`, và chỉ nhận database tên `QLTTNN_*`.
 
+**Q7 đang thiếu nhiều migration** (kiểm tra 29/11/2026 bằng [schema_diff.py](../db/tools/schema_diff.py): thiếu khoảng 78 đối tượng so với Q1: bảng thanh toán SePay, cột đăng nhập Google/Facebook, ràng buộc hoàn tiền, ràng buộc thông báo `site_staff`, ảnh bìa Blog, các thủ tục 2PC...). Tài khoản ứng dụng của Q7 (`qlttnn_q7_api`) **không có quyền ALTER, CREATE hay BACKUP**, nên phải chạy bằng tài khoản quản trị của Q7 (chủ máy Q7 hoặc người có mật khẩu `sa` của container). Mật khẩu đặt qua biến môi trường **chỉ trong phiên chạy**, không truyền qua dòng lệnh và không lưu vào `.env`. Cần `git pull` bản mới trước (có đủ các file migration đến 50).
+
 ```powershell
-& $py db/tools/apply_migrations.py --site Q7 42 47 48 50                # xem trạng thái trước (Q1 và TD đã có 42 và 50 từ 27/11)
-& $py db/tools/apply_migrations.py --site Q7 42 47 48 50 --apply --backup   # sao lưu COPY_ONLY rồi chạy
-& $py db/tools/apply_migrations.py --site TD 47 48                      # TD đã có 47 và 48: chỉ kiểm tra
-& $py db/tools/apply_migrations.py --site Q1 47 48                      # Q1 cũng kiểm tra
+# 1) Xem trước: bản đồ thiếu gì (chỉ đọc) và dry-run
+& $py db/tools/schema_diff.py --site Q7
+& $py db/tools/apply_migrations.py --site Q7 27 28 29 30 31_add_account_avatar_metadata.sql 31_add_sepay_tuition_payments.sql 32 33 34 35 36 37 38 39 40 41 42 43 44 47 48 50
+
+# 2) Chạy thật bằng tài khoản quản trị (đặt biến cho riêng phiên này; sao lưu COPY_ONLY trước)
+$env:MIGRATION_ADMIN_USER = 'sa'
+$env:MIGRATION_ADMIN_PASSWORD = Read-Host 'Mat khau quan tri Q7'   # nhập tay, không dán vào chat
+& $py db/tools/apply_migrations.py --site Q7 27 28 29 30 31_add_account_avatar_metadata.sql 31_add_sepay_tuition_payments.sql 32 33 34 35 36 37 38 39 40 41 42 43 44 47 48 50 --apply --backup
+Remove-Item Env:MIGRATION_ADMIN_USER, Env:MIGRATION_ADMIN_PASSWORD
+
+# 3) Kiểm tra lại: Q7 không còn thiếu gì (ngoài đối tượng chỉ có ở authority)
+& $py db/tools/schema_diff.py --site Q7
+```
+
+Các migration chạy lặp lại an toàn nên nhóm đã áp một phần cũng không sao. **Không** chạy 45, 46 và 49 cho Q7 (chỉ dành cho authority Q1). Migration 37 và 41 gộp chức vụ nhân viên: tạm dừng ghi nhân viên trong lúc chạy. Với TD và Q1:
+
+```powershell
+& $py db/tools/apply_migrations.py --site TD 47 48    # TD đã có đủ: chỉ kiểm tra
+& $py db/tools/apply_migrations.py --site Q1 47 48    # Q1 cũng kiểm tra
 ```
 
 Mong đợi sau khi chạy: ở cả ba site `47_cover_columns` có `anh_bia_public_id`, `anh_bia_url`; bốn cờ còn lại là `true`. Chạy lặp lại không lỗi. Migration 49 chỉ ở Q1, không chạy cho Q7 và TD. Nếu lỗi ở Q7, dừng, gửi nguyên văn kết quả; bản sao lưu COPY_ONLY nằm trên máy Q7 (không được kiểm chứng bằng `RESTORE VERIFYONLY` vì thiếu quyền). `[CẦN ẢNH E-3.3-01]` phiên bản instance và danh sách bảng của từng site (chụp trong SSMS trên từng máy).

@@ -7,6 +7,9 @@ details come from ``SITE_DATABASES_JSON`` in ``src/api/.env`` (or the environmen
     python db/tools/apply_migrations.py --site Q7 47 48 --apply    # run the scripts, then show the state again
     python db/tools/apply_migrations.py --site Q7 47 48 --apply --backup   # take a COPY_ONLY backup first
 
+If the site's application login cannot ALTER/CREATE/BACKUP (Q7 and TD use a limited login), set ``MIGRATION_ADMIN_USER`` and
+``MIGRATION_ADMIN_PASSWORD`` in the shell for this run only (host, port and database still come from ``SITE_DATABASES_JSON``).
+
 A migration is a number (``47`` finds ``db/47_*.sql``) or a file name. Scripts run in the order given; each one is
 written to be re-runnable, and 48 wraps its changes in a transaction. Only databases named ``QLTTNN_*`` are accepted.
 """
@@ -37,7 +40,15 @@ def site_config(site):
 def connect(cfg):
     encrypt = "yes" if os.getenv("SQL_SERVER_ENCRYPT", "true").lower() in ("1", "true", "yes") else "no"
     trust = "yes" if os.getenv("SQL_SERVER_TRUST_SERVER_CERTIFICATE", "false").lower() in ("1", "true", "yes") else "no"
-    auth = "Trusted_Connection=yes;" if cfg.get("trusted_connection") is True else f"UID={cfg['user']};PWD={cfg['password']};"
+    admin_user, admin_password = os.getenv("MIGRATION_ADMIN_USER"), os.getenv("MIGRATION_ADMIN_PASSWORD")
+    if admin_user and admin_password:
+        # Tài khoản ứng dụng của site thường không có quyền ALTER/CREATE/BACKUP. Đặt hai biến môi trường này (không truyền qua
+        # dòng lệnh, không lưu vào .env) khi chạy migration; host, cổng và database vẫn lấy từ SITE_DATABASES_JSON.
+        auth = f"UID={admin_user};PWD={admin_password};"
+    elif cfg.get("trusted_connection") is True:
+        auth = "Trusted_Connection=yes;"
+    else:
+        auth = f"UID={cfg['user']};PWD={cfg['password']};"
     cs = (f"DRIVER={{ODBC Driver 18 for SQL Server}};SERVER={cfg['host']},{cfg.get('port', 1433)};DATABASE={cfg['name']};"
           f"{auth}Encrypt={encrypt};TrustServerCertificate={trust};Connection Timeout=10")
     return pyodbc.connect(cs, autocommit=True)
@@ -82,7 +93,12 @@ def state(cursor):
         cursor.execute("SELECT definition, is_disabled, is_not_trusted FROM sys.check_constraints "
                        "WHERE name = ? AND parent_object_id = OBJECT_ID('dbo.TaiKhoan')", name)
         row = cursor.fetchone()
-        flags[name] = bool(row and "nguoi_dung" in row[0] and not row[1] and not row[2])
+        if row is None:
+            flags[name] = False
+        elif row[0] is None:
+            flags[name] = None  # ràng buộc có nhưng không đọc được định nghĩa (thiếu quyền xem metadata): chưa biết
+        else:
+            flags[name] = bool("nguoi_dung" in row[0] and not row[1] and not row[2])
     return {
         "server": server, "database": db, "sql_server_version": version,
         "47_cover_columns": cover, "47_cover_check_enabled_and_trusted": cover_check,
