@@ -22,7 +22,7 @@ Nguyên tắc khi hoàn thiện: chỉ ghi điều đã chạy thật; kết qu�
 | 3.2 Kết nối giữa server | MỘT PHẦN | Xác nhận máy nào của ai; Q7 và TD hiện offline |
 | 3.3 Cài DBMS | MỘT PHẦN | Phiên bản và edition của Q1, Q7; ảnh |
 | 3.4 Agent | MỘT PHẦN | Ảnh Agent và job trên máy Publisher |
-| 3.5 Linked Server | THIẾU | Ảnh cấu hình `LS_Q7` và truy vấn đọc thử |
+| 3.5 Linked Server | ĐÃ CÓ | Ảnh SSMS thật cho `LS_Q7` (General, Security, giao dịch phân tán) |
 | 3.6 Replication | MỘT PHẦN | Đã có `MonHoc`; còn ảnh Replication Monitor và thử ngắt/phục hồi `KhoaHoc`, `TaiKhoan`, Blog trên ba site |
 | 3.7 Thử quyền, giao tác, truy vấn | MỘT PHẦN | CON và DQ đã chạy trên Q1 thật (27/11); DTX (2PC) đã chạy trên hai instance cùng máy; còn FRAG, SYNC và DTX giữa các máy thật |
 
@@ -148,9 +148,9 @@ Replication của `MonHoc` cần SQL Server Agent (Log Reader và Distribution A
 
 ### 3.5. Tạo và kiểm tra Linked Server
 
-Nhóm có Linked Server `LS_Q7` để đọc dữ liệu Q7 từ máy Windows, dùng cho phần trình diễn; nghiệp vụ của ứng dụng không dùng Linked Server để JOIN xuyên cơ sở. Trạng thái: **THIẾU** (tài liệu có ghi nhưng repo chưa có ảnh hay kết quả).
+Nhóm có Linked Server `LS_Q7` để đọc dữ liệu Q7 từ máy Windows, dùng cho phần trình diễn; nghiệp vụ của ứng dụng không dùng Linked Server để JOIN xuyên cơ sở. Trạng thái: **ĐÃ CÓ**: đã chụp SSMS trên máy Q1 (30/11/2026); `LS_Q7` còn dùng cho giao dịch phân tán MS DTC (xem [Q7-MSDTC-Linux](QLTTNN-Q7-MSDTC-Linux.md)).
 
-`[CẦN ẢNH E-3.5-01]` Cấu hình Linked Server đã che tài khoản. `[CẦN ẢNH E-3.5-02]` Truy vấn đọc thử kiểu `SELECT ... FROM LS_Q7.QLTTNN_Q7.dbo.LopHoc` và kết quả đến từ đúng cơ sở.
+Ảnh E-3.5-01: [General](evidence/Q7-MSDTC/2026-11-30/ssms-ls-q7-properties-general.png) và [Security](evidence/Q7-MSDTC/2026-11-30/ssms-ls-q7-properties-security.png) (mật khẩu đã che, tài khoản ứng dụng `qlttnn_q7_api`). Ảnh E-3.5-02: [`BEGIN DISTRIBUTED TRANSACTION; SELECT ... FROM LS_Q7.QLTTNN_Q7.dbo.CoSo; COMMIT`](evidence/Q7-MSDTC/2026-11-30/ssms-q7-distributed-transaction.png) trả về dòng đúng, không lỗi. Kết quả lệnh ghi lại (không phải ảnh SSMS): [cấu hình và đọc dữ liệu](evidence/Q7-MSDTC/2026-11-30/ls-q7-cau-hinh-va-doc.png), [giao dịch phân tán](evidence/Q7-MSDTC/2026-11-30/ls-q7-giao-dich-phan-tan.png), [schema_diff Q7](evidence/Q7-MSDTC/2026-11-30/schema-diff-q7-terminal.png).
 
 ### 3.6. Tạo Publication/Replication
 
@@ -186,6 +186,7 @@ Kết quả đã chạy ngày 26/11/2026 trên **hai database tạm cùng một 
 | TC-REP-01 trên **ba site thật** (29/11) | `CoSo`, `MonHoc`, `KhoaHoc`, `TaiKhoan` khớp trên cả ba site; Q7 được bù sau khi mở lại; sửa lỗi đối soát `KhoaHoc` | [TC-REP-01 ba site](evidence/TC-REP-01/2026-11-29-ba-site/README.md) |
 | TC-DQ-01 sau phục hồi (29/11) | Đạt: cả ba site lên, `complete=true`, tổng 111 khớp SQL; hệ thống từng tự báo Blog Q7 lệch rồi đối soát | [TC-DQ-01 ba site](evidence/TC-DQ-01/2026-11-29-ba-site/README.md) |
 | TC-SYNC-01 phục hồi (29/11) | Đạt: hàng đợi Blog 4 mục hoàn tất khi Q7 mở lại, ba site hội tụ ở bản sửa lần 2, dọn LAB | [TC-SYNC-01](evidence/TC-SYNC-01/2026-11-27-site-that/README.md) |
+| TC-DTX-01 bằng **2PC giữa Q1 (Windows) và Q7 (SQL Server Linux trong Docker)** (30/11) | Đạt hai chiều (đẩy Q1 → Q7 và kéo Q7 → Q1 với Q1 điều phối), kể cả ca Q7 từ chối thì Q1 nguyên vẹn rồi chạy lại thành công. Đây là 2PC giữa hai hệ điều hành; lỗi lúc đầu do phân giải tên máy | [TC-DTX-01 Q1+Q7](evidence/TC-DTX-01/2026-11-29-q1-q7/README.md) |
 | TC-DTX-01 bằng **2PC giữa Q1 và TD thật** (27/11) | Đạt trên hai máy thật nối MS DTC: chuyển thành công; đích từ chối thì Q1 không đổi dòng nào, gỡ xung đột rồi chạy lại thành công. Phát hiện migration 42 chưa áp lên Q1 và TD | [TC-DTX-01 Q1+TD](evidence/TC-DTX-01/2026-11-27-q1-td/README.md) |
 | TC-DTX-01 chuyển cơ sở bằng **2PC** (27/11, hai instance cùng máy) | Đạt trên hai instance cùng máy: thành công, đích từ chối, đích offline rồi chạy lại, lỗi ở nguồn sau khi đích đã ghi (đích bị hủy theo), quay lại cơ sở cũ; còn chạy giữa các máy thật | [TC-DTX-01 2PC](evidence/TC-DTX-01/2026-11-27/README.md) |
 
@@ -221,8 +222,8 @@ Hai lỗi do các lần chạy này tìm ra và đã sửa: hàng đợi Blog kh
 | E-3.3-01 | 3.3 | Q1, Q7, TD | Phiên bản instance và danh sách bảng | MỘT PHẦN: Q7 version trong ảnh `docs/evidence/Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png`; còn Q1, TD và danh sách bảng |
 | E-3.3-02 | 3.3 | Q1, Q7, TD | Kiểm chứng bản sao lưu (`RESTORE VERIFYONLY ... WITH CHECKSUM`) | ĐÃ CÓ cho Q1, Q7, TD; Q7 trong `docs/evidence/Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png` và bảng kê trong README BACKUP-VERIFY |
 | E-3.4-01 | 3.4 | Publisher | SQL Server Agent và lịch sử job | Chưa chụp |
-| E-3.5-01 | 3.5 | Máy có Linked Server | Cấu hình `LS_Q7` (che tài khoản) | Chưa chụp |
-| E-3.5-02 | 3.5 | Máy có Linked Server | Truy vấn đọc thử qua `LS_Q7` | Chưa chụp |
+| E-3.5-01 | 3.5 | Máy có Linked Server | Cấu hình `LS_Q7` (che tài khoản) | ĐÃ CÓ: `evidence/Q7-MSDTC/2026-11-30/ssms-ls-q7-properties-general.png`, `...-security.png` |
+| E-3.5-02 | 3.5 | Máy có Linked Server | Truy vấn đọc thử qua `LS_Q7` | ĐÃ CÓ: `evidence/Q7-MSDTC/2026-11-30/ssms-q7-distributed-transaction.png` |
 | E-3.6-01 | 3.6 | Publisher | Publication, Subscription, Replication Monitor | Chưa chụp |
 | E-3.6-02 | 3.6 | Q1, Q7, TD | `MonHoc` trước và sau khi sửa ở cả ba site | Chưa chụp (có ảnh 20/11 do thành viên giữ) |
 | E-3.7-01 | 3.7 | Q1, Q7, TD | Dữ liệu LAB đã nạp, từng site | Chờ site lên |

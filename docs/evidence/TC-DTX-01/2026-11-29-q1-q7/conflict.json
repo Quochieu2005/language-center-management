@@ -1,0 +1,95 @@
+{
+  "run_at": "2026-11-30T23:15:38+07:00",
+  "transfer_id": "Q1-CC-000006",
+  "truoc": {
+    "Q1": {
+      "hoc_vien": [
+        "dang_hoc"
+      ],
+      "su_kien": [
+        "de_nghi",
+        "duyet"
+      ],
+      "giao_dich": [
+        [
+          "dang_xu_ly",
+          "da_tiep_nhan"
+        ]
+      ]
+    },
+    "Q7": {
+      "hoc_vien": [
+        "da_chuyen_di"
+      ],
+      "su_kien": [],
+      "giao_dich": []
+    }
+  },
+  "ket_qua_khi_Q7_tu_choi": "AcademicConflict: Đã tồn tại hồ sơ khác tại cơ sở đích; cần đối soát trước khi chuyển.",
+  "sau_khi_tu_choi": {
+    "Q1": {
+      "hoc_vien": [
+        "dang_hoc"
+      ],
+      "su_kien": [
+        "de_nghi",
+        "duyet"
+      ],
+      "giao_dich": [
+        [
+          "dang_xu_ly",
+          "da_tiep_nhan"
+        ]
+      ]
+    },
+    "Q7": {
+      "hoc_vien": [
+        "da_chuyen_di"
+      ],
+      "su_kien": [],
+      "giao_dich": []
+    }
+  },
+  "Q1_nguyen_ven": true,
+  "Q7_ve_lai_da_chuyen_di": true,
+  "chay_lai": {
+    "transfer_id": "Q1-CC-000006",
+    "status": "hoan_tat",
+    "step": "hoan_tat",
+    "complete": true,
+    "source_site": "Q1",
+    "target_site": "Q7",
+    "mechanism": "2PC"
+  },
+  "cuoi": {
+    "Q1": {
+      "hoc_vien": [
+        "da_chuyen_di"
+      ],
+      "su_kien": [
+        "de_nghi",
+        "duyet",
+        "xac_nhan_ho_so_dich",
+        "cap_nhat_ho_so_nguon",
+        "hoan_tat"
+      ],
+      "giao_dich": [
+        [
+          "hoan_tat",
+          "hoan_tat"
+        ]
+      ]
+    },
+    "Q7": {
+      "hoc_vien": [
+        "dang_hoc"
+      ],
+      "su_kien": [
+        "tao_ho_so_dich",
+        "hoan_tat"
+      ],
+      "giao_dich": []
+    }
+  },
+  "ket_luan": true
+}
