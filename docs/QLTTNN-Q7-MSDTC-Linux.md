@@ -35,7 +35,7 @@ Các tham số RPC bảo mật (`allowonlysecurerpccalls`, `fallbacktounsecurerp
     "socat TCP-LISTEN:135,fork,reuseaddr TCP:sqlq7:13500 & socat TCP-LISTEN:13500,fork,reuseaddr TCP:sqlq7:13500 & socat TCP-LISTEN:51999,fork,reuseaddr TCP:sqlq7:51999 & wait"
   ```
   Cổng 135 của Mac chuyển vào 13500 của container, hai cổng còn lại chuyển nguyên. Nếu Docker báo cổng 135 bị chiếm hoặc không đủ quyền, đóng chương trình đang dùng cổng đó hoặc chạy với quyền phù hợp.
-- **Cách A (chỉ khi `Mounts` ở bước 0 có volume giữ `/var/opt/mssql`):** tạo lại container với thêm `-p 135:13500 -p 13500:13500 -p 51999:51999` (giữ nguyên volume, biến môi trường và `-p 1433:1433`), và thêm `--add-host` như bước 3.
+- **Cách A (chỉ khi `Mounts` ở bước 0 có volume giữ `/var/opt/mssql`):** tạo lại container với thêm `-p 135:13500 -p 13500:13500 -p 51999:51999` (giữ nguyên volume, biến môi trường và `-p 1433:1433`), và thêm `--add-host` như bước 3. Đặt hostname ổn định `--hostname sql-q7`; nếu thiếu, Docker tự gán hostname theo ID container, có thể khiến tên server mà MSDTC quảng bá thay đổi sau khi tạo lại. Không tạo lại container đang có dữ liệu nếu chưa xác nhận volume và lưu đủ cấu hình hiện tại.
 
 **3. Cho container biết tên các máy Windows** (MSDTC gọi ngược theo tên máy). Chạy sau **mỗi lần** container khởi động lại, vì `/etc/hosts` của container bị tạo lại:
 ```bash

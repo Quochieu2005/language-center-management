@@ -8,7 +8,7 @@
 | **TD** | `QLTTNN_TD_MOI_before_47_48_20261126_230028.bak` | *The backup set on file 1 is valid.* |
 | **Q1** | `QLTTNN_Q1_before_db_fix_f6fd9c64….bak` (20/11) | VERIFYONLY đạt |
 | **Q1** | `QLTTNN_Q1_before_db_fix_ef272d4f….bak` (20/11) | VERIFYONLY đạt |
-| **Q7** | `QLTTNN_Q7_before_migration_20261129_151713.bak` | *The backup set on file 1 is valid.* |
+| **Q7** | `QLTTNN_Q7_before_submission_20261130.bak` (30/11, sau migration) | *The backup set on file 1 is valid.* |
 
 Các file TD nằm trong `C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\` trên máy TD (`DESKTOP-N47BBPH`); do công cụ `db/tools/apply_migrations.py --backup` tạo trước khi áp migration.
 
@@ -16,7 +16,7 @@ Các file TD nằm trong `C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSER
 
 [td-restore-verifyonly.png](td-restore-verifyonly.png): màn hình SSMS trên máy TD chạy hai lệnh `RESTORE VERIFYONLY` và hai dòng *"The backup set on file 1 is valid."*, hoàn tất lúc 2026-11-29 20:02:59 (+07:00). Ảnh do chủ máy TD chụp.
 
-[q7-version-and-backup-verify.png](../../Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png): ảnh chụp Terminal trên máy Mac Q7, cho thấy phiên bản SQL Server 2022 `16.0.4325.4` và kết quả `RESTORE VERIFYONLY ... WITH CHECKSUM` chạy bằng tài khoản `sa` trong container.
+[q7-version-and-backup-verify.png](../../Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png): ảnh chụp Terminal trên máy Mac Q7, cho thấy phiên bản SQL Server 2022 `16.0.4325.4` và kết quả verify backup ngày 29/11. Backup mới ngày 30/11 đã được tạo bằng `COPY_ONLY, CHECKSUM` và kiểm tra `RESTORE VERIFYONLY ... WITH CHECKSUM`; chưa chụp ảnh riêng cho lần backup mới.
 
 ## Vì sao phải chạy bằng tài khoản quản trị
 
@@ -26,4 +26,4 @@ Tài khoản ứng dụng ở TD là `db_owner` (đủ quyền `BACKUP DATABASE`
 
 - `RESTORE VERIFYONLY` chỉ chứng minh file đọc được và nhất quán, **chưa chứng minh khôi phục thành công**. Chưa thử khôi phục sang database tên khác (`RESTORE DATABASE ... WITH MOVE`).
 - Bản sao lưu gần nhất của Q1 là ngày 20/11, trước các migration 42, 47, 48, 49, 50; nếu cần bản sát thời điểm nộp thì sao lưu lại bằng `apply_migrations.py ... --backup`.
-- Q7 verify bản sao lưu trước migration ngày 29/11; chưa tạo và kiểm chứng bản backup mới sau các thay đổi tiếp theo.
+- Backup Q7 mới nhất được tạo sau migration ngày 30/11; metadata xác nhận `COPY_ONLY` và `has_backup_checksums=1`, `RESTORE VERIFYONLY ... WITH CHECKSUM` đạt. File nằm trong `/var/opt/mssql/data/` của volume `qlttnn_q7_data`.
