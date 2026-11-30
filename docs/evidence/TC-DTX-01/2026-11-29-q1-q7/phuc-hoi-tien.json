@@ -1,0 +1,94 @@
+{
+  "run_at": "2026-11-30T23:22:39+07:00",
+  "co_che": "phục hồi tiến về phía trước (transaction cục bộ từng bước, không 2PC)",
+  "chieu_1_Q7_to_Q1": {
+    "transfer_id": "Q7-CC-000002",
+    "tra_ve": {
+      "transfer_id": "Q7-CC-000002",
+      "status": "hoan_tat",
+      "step": "hoan_tat",
+      "complete": true,
+      "source_site": "Q7",
+      "target_site": "Q1"
+    },
+    "sau": {
+      "Q1": {
+        "hoc_vien": [
+          "dang_hoc"
+        ],
+        "su_kien": [
+          "tao_ho_so_dich",
+          "hoan_tat"
+        ],
+        "giao_dich": [],
+        "thong_bao": 1
+      },
+      "Q7": {
+        "hoc_vien": [
+          "da_chuyen_di"
+        ],
+        "su_kien": [
+          "de_nghi",
+          "duyet",
+          "xac_nhan_ho_so_dich",
+          "cap_nhat_ho_so_nguon",
+          "hoan_tat"
+        ],
+        "giao_dich": [
+          [
+            "hoan_tat",
+            "hoan_tat"
+          ]
+        ],
+        "thong_bao": 0
+      }
+    }
+  },
+  "chieu_2_Q1_to_Q7": {
+    "transfer_id": "Q1-CC-000007",
+    "tra_ve": {
+      "transfer_id": "Q1-CC-000007",
+      "status": "hoan_tat",
+      "step": "hoan_tat",
+      "complete": true,
+      "source_site": "Q1",
+      "target_site": "Q7"
+    },
+    "sau": {
+      "Q1": {
+        "hoc_vien": [
+          "da_chuyen_di"
+        ],
+        "su_kien": [
+          "de_nghi",
+          "duyet",
+          "xac_nhan_ho_so_dich",
+          "cap_nhat_ho_so_nguon",
+          "hoan_tat"
+        ],
+        "giao_dich": [
+          [
+            "hoan_tat",
+            "hoan_tat"
+          ]
+        ],
+        "thong_bao": 0
+      },
+      "Q7": {
+        "hoc_vien": [
+          "dang_hoc"
+        ],
+        "su_kien": [
+          "tao_ho_so_dich",
+          "hoan_tat"
+        ],
+        "giao_dich": [],
+        "thong_bao": 1
+      }
+    }
+  },
+  "ket_luan": {
+    "chieu_1": true,
+    "chieu_2": true
+  }
+}
