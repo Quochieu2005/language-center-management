@@ -218,8 +218,8 @@ Hai lỗi do các lần chạy này tìm ra và đã sửa: hàng đợi Blog kh
 | E-3.1-01 | 3.1 | Mỗi máy | Máy trong mạng ZeroTier | Chưa chụp |
 | E-3.1-02 | 3.1 | Máy API | Kiểm tra cổng 1433 tới từng SQL Server | Chưa chụp |
 | E-3.2-01 | 3.2 | — | Sơ đồ máy thật | Bản nháp, cần xác nhận máy (`docs/diagrams/bo-tri-vat-ly.png`) |
-| E-3.3-01 | 3.3 | Q1, Q7, TD | Phiên bản instance và danh sách bảng | Chưa chụp |
-| E-3.3-02 | 3.3 | Q1, TD | Kiểm chứng bản sao lưu (`RESTORE VERIFYONLY ... WITH CHECKSUM`) | ĐÃ CÓ cho TD (ảnh `docs/evidence/BACKUP-VERIFY/2026-11-29/td-restore-verifyonly.png`) và Q1 (kết quả trong README); còn Q7 |
+| E-3.3-01 | 3.3 | Q1, Q7, TD | Phiên bản instance và danh sách bảng | MỘT PHẦN: Q7 version trong ảnh `docs/evidence/Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png`; còn Q1, TD và danh sách bảng |
+| E-3.3-02 | 3.3 | Q1, Q7, TD | Kiểm chứng bản sao lưu (`RESTORE VERIFYONLY ... WITH CHECKSUM`) | ĐÃ CÓ cho Q1, Q7, TD; Q7 trong `docs/evidence/Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png` và bảng kê trong README BACKUP-VERIFY |
 | E-3.4-01 | 3.4 | Publisher | SQL Server Agent và lịch sử job | Chưa chụp |
 | E-3.5-01 | 3.5 | Máy có Linked Server | Cấu hình `LS_Q7` (che tài khoản) | Chưa chụp |
 | E-3.5-02 | 3.5 | Máy có Linked Server | Truy vấn đọc thử qua `LS_Q7` | Chưa chụp |

@@ -1,6 +1,6 @@
-# Kiểm chứng bản sao lưu — Q1 và TD (27/11 và 29/11/2026)
+# Kiểm chứng bản sao lưu — Q1, TD và Q7 (đến 30/11/2026)
 
-**Kết quả:** các bản sao lưu COPY_ONLY gần nhất của `QLTTNN_Q1` và `QLTTNN_TD_MOI` đều đọc được và hợp lệ theo `RESTORE VERIFYONLY ... WITH CHECKSUM`. Q7 chưa kiểm (máy offline).
+**Kết quả:** bản sao lưu COPY_ONLY gần nhất của Q7 và các bản đã ghi nhận của Q1, TD đọc được và hợp lệ theo `RESTORE VERIFYONLY ... WITH CHECKSUM`.
 
 | Site | File sao lưu | Kết quả |
 |---|---|---|
@@ -8,12 +8,15 @@
 | **TD** | `QLTTNN_TD_MOI_before_47_48_20261126_230028.bak` | *The backup set on file 1 is valid.* |
 | **Q1** | `QLTTNN_Q1_before_db_fix_f6fd9c64….bak` (20/11) | VERIFYONLY đạt |
 | **Q1** | `QLTTNN_Q1_before_db_fix_ef272d4f….bak` (20/11) | VERIFYONLY đạt |
+| **Q7** | `QLTTNN_Q7_before_migration_20261129_151713.bak` | *The backup set on file 1 is valid.* |
 
 Các file TD nằm trong `C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\` trên máy TD (`DESKTOP-N47BBPH`); do công cụ `db/tools/apply_migrations.py --backup` tạo trước khi áp migration.
 
 ## Ảnh
 
 [td-restore-verifyonly.png](td-restore-verifyonly.png): màn hình SSMS trên máy TD chạy hai lệnh `RESTORE VERIFYONLY` và hai dòng *"The backup set on file 1 is valid."*, hoàn tất lúc 2026-11-29 20:02:59 (+07:00). Ảnh do chủ máy TD chụp.
+
+[q7-version-and-backup-verify.png](../../Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png): ảnh chụp Terminal trên máy Mac Q7, cho thấy phiên bản SQL Server 2022 `16.0.4325.4` và kết quả `RESTORE VERIFYONLY ... WITH CHECKSUM` chạy bằng tài khoản `sa` trong container.
 
 ## Vì sao phải chạy bằng tài khoản quản trị
 
@@ -23,4 +26,4 @@ Tài khoản ứng dụng ở TD là `db_owner` (đủ quyền `BACKUP DATABASE`
 
 - `RESTORE VERIFYONLY` chỉ chứng minh file đọc được và nhất quán, **chưa chứng minh khôi phục thành công**. Chưa thử khôi phục sang database tên khác (`RESTORE DATABASE ... WITH MOVE`).
 - Bản sao lưu gần nhất của Q1 là ngày 20/11, trước các migration 42, 47, 48, 49, 50; nếu cần bản sát thời điểm nộp thì sao lưu lại bằng `apply_migrations.py ... --backup`.
-- Q7 chưa có kiểm chứng.
+- Q7 verify bản sao lưu trước migration ngày 29/11; chưa tạo và kiểm chứng bản backup mới sau các thay đổi tiếp theo.
