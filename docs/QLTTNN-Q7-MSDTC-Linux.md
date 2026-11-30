@@ -2,7 +2,7 @@
 
 Dành cho chủ máy Q7 (máy Mac chạy container `sql-q7`). Mục tiêu: để Q1 (Windows) mở giao dịch phân tán qua Linked Server `LS_Q7` và Q7 tham gia. Căn cứ: [How to Configure MSDTC on Linux](https://learn.microsoft.com/en-us/sql/linux/configure/distributed-transactions?view=sql-server-ver17) của Microsoft. Trang đó **không** nói gì về Docker, nên phần Docker dưới đây là cách nhóm đề xuất, chưa kiểm chứng trên Q7.
 
-**Hiện trạng đo từ máy Q1 (29/11/2026):** SQL cổng 1433 của Q7 mở; cổng 135, 13500, 51999 đều bị từ chối; `BEGIN DISTRIBUTED TRANSACTION` qua `LS_Q7` lỗi *"No transaction is active"* (Q7 chưa có MS DTC). Đọc thường qua `LS_Q7` vẫn được. Phiên bản: SQL Server 2022 (`16.0.4325.4`), đủ yêu cầu (MSDTC trên Linux cần SQL Server 2017 CU16 trở lên); phía Windows phải từ Windows 10 1903 / Windows 11, nhóm đang dùng Windows 11.
+**Hiện trạng (01/12/2026):** Q1 đã kiểm tra 2PC hai chiều qua `LS_Q7` thành công (xem [TC-DTX-01](evidence/TC-DTX-01/2026-11-29-q1-q7/README.md)). Q7 chạy SQL Server 2022 `16.0.4325.4`; container hiện có hostname ổn định `sql-q7`, volume `qlttnn_q7_data`, các cổng MSDTC qua cầu nối socat và ánh xạ tên Q1/TD. Lỗi `0x8004D02A` trước đó do hostname và lỗi chính tả tên Q1 đã được xử lý. Chưa thử ngắt Q7 thật để kiểm chứng cảnh báo site mất kết nối.
 
 ## Cách hoạt động, ngắn gọn
 
@@ -35,7 +35,7 @@ Các tham số RPC bảo mật (`allowonlysecurerpccalls`, `fallbacktounsecurerp
     "socat TCP-LISTEN:135,fork,reuseaddr TCP:sqlq7:13500 & socat TCP-LISTEN:13500,fork,reuseaddr TCP:sqlq7:13500 & socat TCP-LISTEN:51999,fork,reuseaddr TCP:sqlq7:51999 & wait"
   ```
   Cổng 135 của Mac chuyển vào 13500 của container, hai cổng còn lại chuyển nguyên. Nếu Docker báo cổng 135 bị chiếm hoặc không đủ quyền, đóng chương trình đang dùng cổng đó hoặc chạy với quyền phù hợp.
-- **Cách A (chỉ khi `Mounts` ở bước 0 có volume giữ `/var/opt/mssql`):** tạo lại container với thêm `-p 135:13500 -p 13500:13500 -p 51999:51999` (giữ nguyên volume, biến môi trường và `-p 1433:1433`), và thêm `--add-host` như bước 3. Đặt hostname ổn định `--hostname sql-q7`; nếu thiếu, Docker tự gán hostname theo ID container, có thể khiến tên server mà MSDTC quảng bá thay đổi sau khi tạo lại. Không tạo lại container đang có dữ liệu nếu chưa xác nhận volume và lưu đủ cấu hình hiện tại.
+- **Cách A (chỉ khi `Mounts` ở bước 0 có volume giữ `/var/opt/mssql`):** tạo lại container với thêm `-p 135:13500 -p 13500:13500 -p 51999:51999` (giữ nguyên volume, biến môi trường và `-p 1433:1433`), và thêm `--add-host` như bước 3. Luôn đặt hostname ổn định `--hostname sql-q7`; nếu thiếu, Docker tự gán hostname theo ID container, có thể khiến tên server mà MSDTC quảng bá thay đổi sau khi tạo lại. Không tạo lại container đang có dữ liệu nếu chưa xác nhận volume và lưu đủ cấu hình hiện tại.
 
 **3. Cho container biết tên các máy Windows** (MSDTC gọi ngược theo tên máy). Chạy sau **mỗi lần** container khởi động lại, vì `/etc/hosts` của container bị tạo lại:
 ```bash
@@ -66,7 +66,7 @@ Dòng cuối phải ra `TcpTestSucceeded : True` sau khi bước 2 xong. `LS_Q7`
 Q7 đã chạy 2PC với Q1 hai chiều ([bằng chứng](evidence/TC-DTX-01/2026-11-29-q1-q7/README.md)). Cấu hình cuối cùng khác một chút so với các bước trên: chủ máy Q7 tạo lại container **giữ nguyên volume** `qlttnn_q7_data` với biến môi trường `MSSQL_RPC_PORT=13500` và `MSSQL_DTC_TCP_PORT=51999` (thay cho `mssql-conf set`), cộng container cầu nối `q7-dtc-proxy`. Các lỗi đã gặp và cách nhận ra:
 
 - **Cổng mở nhưng không ai trả lời:** gửi thử gói RPC (bind của endpoint mapper) vào cổng 135 và 13500; phải nhận `bind_ack`. Nhận 0 byte nghĩa là SQL Server chưa nghe ở cổng đó (cấu hình chưa hiệu lực).
-- **`0x8004D02A` "unable to push the transaction":** gần như luôn là **phân giải tên máy**. Hostname của container sau khi tạo lại là mã ngẫu nhiên; phải có trong hosts của Q1 (cách bền: `--hostname sql-q7`). Và container phải phân giải **đúng chính tả** tên máy Q1 (`DESKTOP-CK4K90F`) và TD (`DESKTOP-N47BBPH`): lỗi gõ thiếu một chữ cái làm hỏng cả giao dịch.
+- **`0x8004D02A` "unable to push the transaction":** thường liên quan **phân giải tên máy**. Lần tạo container trước chưa đặt hostname nên Docker gán ID ngẫu nhiên; cần dùng `--hostname sql-q7` để giữ tên ổn định mà Q1 phân giải. Container cũng phải phân giải đúng tên Q1 (`DESKTOP-CK4K90F`) và TD (`DESKTOP-N47BBPH`): lỗi gõ thiếu một chữ cái làm hỏng cả giao dịch. Cấu hình hiện tại đã dùng hostname ổn định và ánh xạ `--add-host`.
 - Dùng giao dịch .NET (`System.Transactions`) để lấy thông báo lỗi chi tiết hơn câu "No transaction is active" của SQL Server.
 
 ## Nếu không chạy được

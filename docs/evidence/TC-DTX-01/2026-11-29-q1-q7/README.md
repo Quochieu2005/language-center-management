@@ -35,7 +35,7 @@ Bài học: khi MS DTC Windows–Linux lỗi mà cổng đã thông, kiểm tra 
 
 ## Giới hạn
 
-- Tên máy của container Q7 hiện là mã ngẫu nhiên; nếu container bị tạo lại, phải thêm tên mới vào hosts của Q1. Cách bền: tạo container với `--hostname sql-q7` (giữ volume).
-- Dòng hosts trong container có một dòng sai cũ nhưng không cản phân giải tên đúng; `/etc/hosts` của container bị tạo lại mỗi lần khởi động nên phải thêm lại hai dòng tên Q1 và TD.
-- Chưa thử Q7 mất kết nối thật giữa chừng (cần chủ máy Q7 dừng container); chưa thử 2PC giữa Q7 và TD.
+- Container Q7 ban đầu dùng hostname ngẫu nhiên (`8e188293da7e`); ngày 1/12/2026 đã tạo lại với `--hostname sql-q7`, giữ volume `qlttnn_q7_data`. `@@SERVERNAME` và `SERVERPROPERTY('MachineName')` hiện cùng là `sql-q7`.
+- Tên Q1 và TD hiện được khai báo bằng `--add-host` khi tạo container; nếu tạo lại container, phải giữ hai ánh xạ này cùng hostname ổn định.
+- Chưa thử ngắt Q7 giữa lúc Global Query đang chạy; cần phối hợp người theo dõi API để ghi nhận cảnh báo site thiếu và xác nhận phục hồi. Chưa thử 2PC giữa Q7 và TD.
 - Dữ liệu LAB: sau năm lần chuyển (ba bằng 2PC, hai bằng phục hồi tiến), `Q1-HV-LAB07` cuối cùng `dang_hoc` ở **Q7** và `da_chuyen_di` ở Q1; lịch sử chuyển cơ sở chỉ thêm nên không dọn được. Mã có nhãn `LAB`.

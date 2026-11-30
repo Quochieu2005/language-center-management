@@ -19,7 +19,7 @@ Chạy cùng công cụ cho TD ([schema-diff-TD.md](schema-diff-TD.md)) cho th�
 ## Giới hạn
 
 - `schema_diff` so theo tên đối tượng, không so định nghĩa chi tiết; tài khoản ứng dụng chỉ thấy đối tượng nó có quyền.
-- Chưa kiểm chứng sao lưu Q7 (`RESTORE VERIFYONLY`, cần tài khoản quản trị trong container).
+- Q7 có backup sau migration ngày 30/11: `QLTTNN_Q7_before_submission_20261130.bak`, tạo với `COPY_ONLY, CHECKSUM`; metadata trong `msdb` xác nhận cả hai cờ và `RESTORE VERIFYONLY ... WITH CHECKSUM` trả `The backup set on file 1 is valid.`. Kết quả được ghi trong [BACKUP-VERIFY](../../BACKUP-VERIFY/2026-11-29/README.md); ảnh Terminal riêng cho backup mới chưa có.
 
 ## Ảnh liên quan (thư mục [Q7-MSDTC/2026-11-30](../../Q7-MSDTC/2026-11-30/))
 
