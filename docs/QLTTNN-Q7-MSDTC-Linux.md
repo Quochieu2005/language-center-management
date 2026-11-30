@@ -61,6 +61,14 @@ Dòng cuối phải ra `TcpTestSucceeded : True` sau khi bước 2 xong. `LS_Q7`
 1. `BEGIN DISTRIBUTED TRANSACTION; SELECT TOP 1 1 FROM LS_Q7.QLTTNN_Q7.dbo.CoSo; COMMIT;` trên Q1 phải chạy được (hiện lỗi "No transaction is active").
 2. Chạy TC-DTX-01 giữa Q1 và Q7: chuyển một học viên Q1 → Q7 (chế độ đẩy) rồi Q7 → Q1 (chế độ kéo, Q1 điều phối qua `LS_Q7`); kịch bản `docs/evidence/scripts/real_dtx_q7.py`.
 
+## Kết quả thực tế (30/11/2026)
+
+Q7 đã chạy 2PC với Q1 hai chiều ([bằng chứng](evidence/TC-DTX-01/2026-11-29-q1-q7/README.md)). Cấu hình cuối cùng khác một chút so với các bước trên: chủ máy Q7 tạo lại container **giữ nguyên volume** `qlttnn_q7_data` với biến môi trường `MSSQL_RPC_PORT=13500` và `MSSQL_DTC_TCP_PORT=51999` (thay cho `mssql-conf set`), cộng container cầu nối `q7-dtc-proxy`. Các lỗi đã gặp và cách nhận ra:
+
+- **Cổng mở nhưng không ai trả lời:** gửi thử gói RPC (bind của endpoint mapper) vào cổng 135 và 13500; phải nhận `bind_ack`. Nhận 0 byte nghĩa là SQL Server chưa nghe ở cổng đó (cấu hình chưa hiệu lực).
+- **`0x8004D02A` "unable to push the transaction":** gần như luôn là **phân giải tên máy**. Hostname của container sau khi tạo lại là mã ngẫu nhiên; phải có trong hosts của Q1 (cách bền: `--hostname sql-q7`). Và container phải phân giải **đúng chính tả** tên máy Q1 (`DESKTOP-CK4K90F`) và TD (`DESKTOP-N47BBPH`): lỗi gõ thiếu một chữ cái làm hỏng cả giao dịch.
+- Dùng giao dịch .NET (`System.Transactions`) để lấy thông báo lỗi chi tiết hơn câu "No transaction is active" của SQL Server.
+
 ## Nếu không chạy được
 
 MSDTC trên Linux có giới hạn riêng (chỉ SQL Server standalone, không với Always On). Nếu sau các bước trên Q1 vẫn không enlist được vào Q7, ghi lại thông báo lỗi chính xác của SQL Server và dừng: chuyển cơ sở có Q7 vẫn chạy bằng đường phục hồi tiến về phía trước (đã đạt trên các site khác), và báo cáo nêu rõ rằng 2PC được chứng minh giữa Q1 và TD (Windows) và trên hai instance cùng máy.

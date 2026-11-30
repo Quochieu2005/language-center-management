@@ -1,0 +1,20 @@
+{
+  "chay_luc": "2026-11-30T23:44:37+07:00",
+  "may": "DESKTOP-CK4K90F (Q1)",
+  "cau_hinh": {
+    "lenh": "SELECT name, product, provider, data_source, is_rpc_out_enabled, is_data_access_enabled,\n       is_remote_proc_transaction_promotion_enabled\nFROM sys.servers WHERE name = 'LS_Q7';",
+    "ket_qua": "linked_server  product  provider  data_source                     rpc_out  data_access  promotion_dtc\n-------------  -------  --------  ------------------------------  -------  -----------  -------------\nLS_Q7                   SQLNCLI   <dia chi ZeroTier cua Q7>,1433  True     True         True         \n\n(1 row(s) affected)"
+  },
+  "doc_qua_ls": {
+    "lenh": "SELECT TOP 5 ma_co_so, ten_co_so, trang_thai\nFROM LS_Q7.QLTTNN_Q7.dbo.CoSo ORDER BY ma_co_so;",
+    "ket_qua": "ma_co_so  ten_co_so      trang_thai\n--------  -------------  ----------\nQ1        Cơ sở Quận 1   hoat_dong \nQ7        Cơ sở Quận 7   hoat_dong \nTD        Cơ sở Thủ Đức  hoat_dong \n\n(3 row(s) affected)"
+  },
+  "dtc": {
+    "lenh": "SET XACT_ABORT ON;\nBEGIN DISTRIBUTED TRANSACTION;\nSELECT TOP 1 ma_co_so INTO #t FROM LS_Q7.QLTTNN_Q7.dbo.CoSo;\nCOMMIT TRANSACTION;",
+    "ket_qua": "Commands completed successfully."
+  },
+  "schema_diff": {
+    "lenh": "python db/tools/schema_diff.py --site Q7",
+    "ket_qua": "[bang] thiếu ở Q7: 0 (+4 chỉ có ở authority, không tính)\n[cot] thiếu ở Q7: 0 (+22 chỉ có ở authority, không tính)\n[check] thiếu ở Q7: 1 (+2 chỉ có ở authority, không tính)\n   - CK__TrangThaiKho__id__06ED0088\n[khoa_ngoai] thiếu ở Q7: 0 (+1 chỉ có ở authority, không tính)\n[chi_muc] thiếu ở Q7: 8 (+2 chỉ có ở authority, không tính)\n   - IX_DongBoTaiKhoan_retry\n   - PK__DatChoEm__05896FBED4575A85\n   - PK__DongBoTa__EF8E4C461834EFAB\n   - unc1MSpub_identity_range\n   - unc1sysarticleupdates\n   - unc1syssubscriptions\n   - unc2syspublications\n   - uncsystranschemas\n[trigger] thiếu ở Q7: 0 (+1 chỉ có ở authority, không tính)\n[sequence] thiếu ở Q7: 0\n[thu_tuc] thiếu ở Q7: 0\nTổng đối tượng thiếu (không tính của authority và hệ thống replication): 9"
+  }
+}
