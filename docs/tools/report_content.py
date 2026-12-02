@@ -138,8 +138,10 @@ def chapter2(w, schema):
         ["Máy chủ ứng dụng (Next.js, Django)", "Xác thực, kiểm tra quyền, định tuyến đến đúng cơ sở, gộp truy vấn toàn cục, điều phối nhân bản và chuyển cơ sở"],
         ["Máy chủ dữ liệu (SQL Server)", "Lưu dữ liệu; ràng buộc, trigger, thủ tục; replication; MS DTC"]], [5, 11])
     w.h(3, "1.5. Phân tích cơ sở dữ liệu (mô hình thực thể liên kết)")
-    w.p("Mô hình được tách bốn phần cho dễ đọc. Chỉ có khóa ngoại cục bộ trong từng cơ sở, không có khóa ngoại hay phép nối xuyên cơ sở.")
-    for name, text in (("erd-nghiep-vu", "ERD phần nghiệp vụ đào tạo"), ("erd-chuyen-co-so", "ERD phần chuyển cơ sở"),
+    w.p("Mô hình được tách thành nhiều hình cho dễ đọc; ô ghi “xem hình khác” là bảng đã vẽ đầy đủ ở hình khác. Hầu hết bảng còn có ma_co_so tham chiếu CoSo. Chỉ có khóa ngoại cục bộ trong từng cơ sở, không có khóa ngoại hay phép nối xuyên cơ sở.")
+    for name, text in (("erd-nv-con-nguoi", "ERD nghiệp vụ (1): cơ sở, tài khoản và con người"),
+                       ("erd-nv-lop-hoc", "ERD nghiệp vụ (2): khóa học, lớp, buổi học, đăng ký và điểm"),
+                       ("erd-nv-hoc-phi", "ERD nghiệp vụ (3): học phí và phiếu thu"), ("erd-chuyen-co-so", "ERD phần chuyển cơ sở"),
                        ("erd-xac-thuc", "ERD phần xác thực"), ("erd-phu-tro", "ERD phần phụ trợ")):
         w.img(f"diagrams/in/{name}.png", text, max_h=19)
 
