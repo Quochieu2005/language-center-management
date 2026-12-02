@@ -136,7 +136,17 @@ Máy chạy Django API kết nối riêng tới từng SQL Server qua alias theo
 
 Bố trí máy: Q1 (database `QLTTNN_Q1`) trên máy Windows `DESKTOP-CK4K90F` của Quốc Hiếu; Q7 (`QLTTNN_Q7`) trên SQL Server trong Docker trên máy Mac của Minh Khôi; TD (`QLTTNN_TD_MOI`) trên máy Windows `DESKTOP-N47BBPH` của Minh Đức. Ba máy nối qua ZeroTier. Linked Server đặt ở Q1: `LS_Q7` và `LS_TD`. Trạng thái: **MỘT PHẦN**.
 
-`[CẦN XÁC NHẬN]` Sơ đồ máy thật: bản nháp `docs/diagrams/bo-tri-vat-ly.png` cần đối chiếu với bố trí trên và vẽ lại nếu lệch. `[CẦN BỔ SUNG]` Bảng `site | máy | instance | port | kiểm tra từ đâu | kết quả`.
+`[CẦN XÁC NHẬN]` Sơ đồ máy thật: bản nháp `docs/diagrams/bo-tri-vat-ly.png` cần đối chiếu với bố trí trên và vẽ lại nếu lệch.
+
+Kết quả đo từ máy chạy API (`DESKTOP-CK4K90F`) lúc 23:01 ngày 02/12/2026:
+
+| Site | Máy | Instance | Port | Kiểm tra từ đâu | Kết quả |
+|---|---|---|---|---|---|
+| Q1 | `DESKTOP-CK4K90F` (Windows) | Mặc định | 1433 | Máy API (cùng máy) | Kết nối được; SQL Server `16.0.1000.6` Developer; `QLTTNN_Q1`, 33 bảng |
+| Q7 | Mac, Docker | `sql-q7` | 1433 | Máy API qua ZeroTier | Lần đo này không kết nối được (hết thời gian chờ); lần chạy gần nhất đạt: 30/11 |
+| TD | `DESKTOP-N47BBPH` (Windows) | Mặc định | 1433 | Máy API qua ZeroTier | Lần đo này không kết nối được (hết thời gian chờ); lần chạy gần nhất đạt: 02/12 |
+
+`[CẦN BỔ SUNG]` Đo lại khi Q7 và TD đang bật.
 
 ### 3.3. Cài hệ quản trị CSDL
 

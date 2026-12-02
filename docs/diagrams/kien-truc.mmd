@@ -1,0 +1,28 @@
+flowchart TB
+    subgraph Client["Máy trạm (trình duyệt)"]
+        U["Admin Big · Admin Small · Kế toán và Lễ tân · Tư vấn · Giáo viên · Học viên"]
+    end
+    subgraph App["Máy chủ ứng dụng"]
+        FE["Front end: Next.js"]
+        BE["Back end: Django REST API (Coordinator, Site Router)"]
+        W["Tiến trình nền: sync_accounts · sync_courses · sync_blog"]
+    end
+    subgraph Q1["Chi nhánh Quận 1 (authority, Publisher)"]
+        D1[("QLTTNN_Q1")]
+    end
+    subgraph Q7["Chi nhánh Quận 7"]
+        D7[("QLTTNN_Q7")]
+    end
+    subgraph TD["Chi nhánh Thủ Đức"]
+        DT[("QLTTNN_TD_MOI")]
+    end
+    U -->|HTTPS| FE
+    FE -->|REST| BE
+    W --- BE
+    BE --> D1
+    BE --> D7
+    BE --> DT
+    D1 -.->|"Linked Server LS_Q7, MS DTC"| D7
+    D1 -.->|"Linked Server LS_TD, MS DTC"| DT
+    D1 ==>|"Replication CoSo, MonHoc"| D7
+    D1 ==>|"Replication CoSo, MonHoc"| DT
