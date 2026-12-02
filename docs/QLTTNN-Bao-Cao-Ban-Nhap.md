@@ -14,7 +14,7 @@ Nguyên tắc khi hoàn thiện: chỉ ghi điều đã chạy thật; kết qu�
 
 | Mục | Trạng thái | Còn thiếu |
 |---|---|---|
-| 1. Đề tài và thành viên | THIẾU | Danh sách 5 sinh viên và phân công |
+| 1. Đề tài và thành viên | ĐÃ CÓ | Họ tên, MSSV, vai trò của 5 sinh viên |
 | 2.1 Đặt vấn đề | ĐÃ CÓ (văn bản) | Đọc lại cho đúng giọng của nhóm |
 | 2.2.1 Phân tích | ĐÃ CÓ (văn bản) | Tần suất mới là ước lượng định tính |
 | 2.2.2 Thiết kế | ĐÃ CÓ (văn bản và sơ đồ) | ERD và sơ đồ định vị đã dựng ở [QLTTNN-So-Do.md](QLTTNN-So-Do.md); chèn vào file nộp |
@@ -30,7 +30,7 @@ Nguyên tắc khi hoàn thiện: chỉ ghi điều đã chạy thật; kết qu�
 
 Đề tài 10: **Quản lý trung tâm đào tạo ngoại ngữ** trên cơ sở dữ liệu phân tán, môn Cơ sở dữ liệu phân tán.
 
-`[CẦN BỔ SUNG]` Danh sách 5 sinh viên (họ tên, mã số) và vai trò trong nhóm. Phân công hiện tại theo [làm việc nhóm](QLTTNN-Lam-Viec-Nhom.md): Q1 do Quốc Hiếu, Q7 do Minh Khôi, TD do Minh Đức giữ; năm luồng công việc A đến E.
+Nhóm 5 sinh viên: Nguyễn Minh Đức (N23DVCN013), Thái Trung Quốc Hiếu (N23DVCN020, trưởng nhóm), Trần Vũ Minh Khôi (N23DVCN031), Nguyễn Minh Tâm (N23DVCN053), Phạm Quốc Việt (N23DVCN062). Vai trò: Hiếu điều phối và tích hợp (B); Minh Khôi database và môi trường (A); Minh Đức học viên và nghiệp vụ cơ sở (D); Minh Tâm tài khoản, dữ liệu dùng chung (C) và kiểm thử; Quốc Việt học tập, báo cáo, demo (E) và kiểm thử. Phân công hiện tại theo [làm việc nhóm](QLTTNN-Lam-Viec-Nhom.md): Q1 do Quốc Hiếu, Q7 do Minh Khôi, TD do Minh Đức giữ; năm luồng công việc A đến E.
 
 ## 2. Viết tài liệu
 
