@@ -41,14 +41,14 @@ SELECT SERVERPROPERTY('ProductVersion') AS version, SERVERPROPERTY('Edition') AS
 
 Cần xác nhận: tên chủ máy ở bảng trên có đúng không, và sơ đồ máy [bo-tri-vat-ly](diagrams/bo-tri-vat-ly.png) có đúng với thực tế không (hiện là bản nháp).
 
-## 4. Danh sách 5 sinh viên (điền)
+## 4. Danh sách 5 sinh viên
 
 | STT | Họ và tên | MSSV | Vai trò (A đến E, xem [làm việc nhóm](QLTTNN-Lam-Viec-Nhom.md)) | Máy phụ trách |
 |---|---|---|---|---|
-| 1 | Quốc Hiếu | | | Q1 |
-| 2 | Minh Khôi | | | Q7 |
-| 3 | Minh Đức | | | TD |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | Thái Trung Quốc Hiếu (trưởng nhóm) | N23DVCN020 | B: điều phối và tích hợp | Q1 |
+| 2 | Trần Vũ Minh Khôi | N23DVCN031 | A: database và môi trường | Q7 |
+| 3 | Nguyễn Minh Đức | N23DVCN013 | D: học viên và nghiệp vụ cơ sở | TD |
+| 4 | Nguyễn Minh Tâm | N23DVCN053 | C: tài khoản và dữ liệu dùng chung; kiểm thử (tester) | Không giữ site |
+| 5 | Phạm Quốc Việt | N23DVCN062 | E: học tập, báo cáo và demo; kiểm thử (tester) | Không giữ site |
 
-Họ tên đầy đủ của ba người đầu lấy từ tài liệu nhóm chỉ ghi tên; cần điền họ và tên đệm, MSSV, và hai thành viên còn lại. Bảng này đưa vào mục 1 của báo cáo.
+Họ tên đủ do trưởng nhóm cung cấp ngày 01/12/2026; vai trò do trưởng nhóm chốt ngày 02/12/2026. Bảng này đưa vào mục 1 của báo cáo.
