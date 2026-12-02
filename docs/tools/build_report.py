@@ -187,9 +187,10 @@ def main(template, schema_path):
     set_text(find("ĐỀ TÀI:"), "ĐỀ TÀI: QUẢN LÝ TRUNG TÂM ĐÀO TẠO NGOẠI NGỮ")
     set_text(find("Môn học:"), "Môn học: Cơ sở dữ liệu phân tán")
     teacher = find("Giảng viên hướng dẫn:")
-    set_text(teacher, "Giảng viên hướng dẫn: ")
-    run = teacher.add_run("[CẦN BỔ SUNG tên giảng viên]")
-    run.font.highlight_color = WD_COLOR_INDEX.YELLOW
+    set_text(teacher, "Giảng viên hướng dẫn: ThS. Phan Nghĩa Hiệp")
+    class_line = copy.deepcopy(teacher._p)
+    teacher._p.addprevious(class_line)
+    set_text(type(teacher)(class_line, teacher._parent), "Lớp: D23VHCNHT01-N")
     slots = [p for p in doc.paragraphs if p.text.strip().startswith("<Họ tên thành viên")]
     template_line = copy.deepcopy(slots[0]._p)
     for extra in slots[1:]:
@@ -236,7 +237,7 @@ def main(template, schema_path):
     # bìa mẫu chỉ chừa chỗ cho 3 thành viên: bỏ bớt dòng trống để đủ 5 người vẫn nằm trọn một trang
     empty = [p for p in doc.paragraphs if not p.text.strip()
              and not any(n.tag in (qn("w:drawing"), qn("w:br"), qn("w:pict"), qn("w:sectPr")) for n in p._p.iter())]
-    for par in empty[-4:]:
+    for par in empty[-5:]:
         par._p.getparent().remove(par._p)
     if "Caption" not in [s.name for s in doc.styles]:
         caption = doc.styles.add_style("Caption", 1)

@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 OUT = os.path.join(DIR, "in")
-NAMES = ["erd-nghiep-vu", "erd-chuyen-co-so", "erd-xac-thuc", "erd-phu-tro", "bo-tri-vat-ly", "kien-truc"]
+NAMES = ["erd-nv-con-nguoi", "erd-nv-lop-hoc", "erd-nv-hoc-phi", "erd-chuyen-co-so", "erd-xac-thuc", "erd-phu-tro", "bo-tri-vat-ly", "kien-truc"]
 ESM = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
 ELK = "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.7/dist/mermaid-layout-elk.esm.min.mjs"
 THEME = {"background": "#ffffff", "primaryColor": "#f3f4f6", "primaryBorderColor": "#374151", "primaryTextColor": "#111827",
@@ -14,11 +14,40 @@ THEME = {"background": "#ffffff", "primaryColor": "#f3f4f6", "primaryBorderColor
          "clusterBorder": "#9ca3af", "titleColor": "#111827", "fontFamily": "Arial, sans-serif"}
 CSS = ".edgeLabel, .edgeLabel p, .edgeLabel span {color:#111827 !important; background-color:#ffffff !important;}"
 
+# ERD nghiệp vụ quá nhiều bảng để in trên một trang nên tách ba hình: (bảng đầy đủ, bảng chỉ nhắc tên)
+PARTS = {
+    "erd-nv-con-nguoi": ("CoSo TaiKhoan Admin NhanVien GiaoVien HocVien", ""),
+    "erd-nv-lop-hoc": ("MonHoc KhoaHoc LopHoc PhongHoc BuoiHoc DangKy DiemDanh Diem", "GiaoVien HocVien"),
+    "erd-nv-hoc-phi": ("HocPhi DotHocPhi PhieuThu", "DangKy NhanVien"),
+}
+
+
+def part_source(name):
+    full, stubs = (set(x.split()) for x in PARTS[name])
+    out = []
+    for line in open(os.path.join(DIR, "erd-nghiep-vu.mmd"), encoding="utf-8").read().splitlines():
+        node = re.match(r'\s+(\w+)\["(.*)"\]:::(\w+)$', line)
+        edge = re.match(r"\s+(\w+) -->\|.*\| (\w+)$", line)
+        if node:
+            table = node.group(1)
+            if table in full:
+                out.append(line)
+            elif table in stubs:
+                out.append(f'    {table}["<b>{table}</b><br/><i>(xem hình khác)</i>"]:::{node.group(3)}')
+        elif edge:
+            a, b = edge.groups()
+            if a in full | stubs and b in full | stubs and (a in full or b in full):
+                out.append(line)
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
 os.makedirs(OUT, exist_ok=True)
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     for name in NAMES:
-        src = open(os.path.join(DIR, name + ".mmd"), encoding="utf-8").read()
+        src = part_source(name) if name in PARTS else open(os.path.join(DIR, name + ".mmd"), encoding="utf-8").read()
         elk = src.lstrip().startswith("%%elk")
         # màu nền tối của bản xem trên màn hình đổi thành nền nhạt, chữ đen
         src = re.sub(r"classDef (\w+) fill:#\w+,stroke:(#\w+),color:#\w+", r"classDef \1 fill:#f9fafb,stroke:\2,color:#111827", src)
