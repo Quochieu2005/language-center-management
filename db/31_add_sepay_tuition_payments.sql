@@ -81,6 +81,10 @@ BEGIN TRY
         );
     END;
 
+    /* Site đã có bảng từ bản migration cũ hơn: CREATE TABLE ở trên bị bỏ qua nên cột phải được thêm riêng. */
+    IF COL_LENGTH(N'dbo.YeuCauThanhToan', N'thanh_toan_luc_utc') IS NULL
+        ALTER TABLE dbo.YeuCauThanhToan ADD thanh_toan_luc_utc DATETIME2(3) NULL;
+
     IF OBJECT_ID(N'dbo.SuKienThanhToan', N'U') IS NULL
     BEGIN
         CREATE TABLE dbo.SuKienThanhToan

@@ -19,12 +19,12 @@ Nguyên tắc khi hoàn thiện: chỉ ghi điều đã chạy thật; kết qu�
 | 2.2.1 Phân tích | ĐÃ CÓ (văn bản) | Tần suất mới là ước lượng định tính |
 | 2.2.2 Thiết kế | ĐÃ CÓ (văn bản và sơ đồ) | ERD và sơ đồ định vị đã dựng ở [QLTTNN-So-Do.md](QLTTNN-So-Do.md); chèn vào file nộp |
 | 3.1 VPN | MỘT PHẦN | Ảnh từng máy trong mạng ZeroTier |
-| 3.2 Kết nối giữa server | MỘT PHẦN | Xác nhận máy nào của ai; Q7 và TD hiện offline |
-| 3.3 Cài DBMS | MỘT PHẦN | Phiên bản và edition của Q1, Q7; ảnh |
+| 3.2 Kết nối giữa server | MỘT PHẦN | Bảng kiểm tra kết nối và sơ đồ máy thật |
+| 3.3 Cài DBMS | MỘT PHẦN | Ảnh phiên bản Q1, TD và danh sách bảng |
 | 3.4 Agent | MỘT PHẦN | Ảnh Agent và job trên máy Publisher |
 | 3.5 Linked Server | ĐÃ CÓ | Ảnh SSMS thật cho `LS_Q7` (General, Security, giao dịch phân tán) |
-| 3.6 Replication | MỘT PHẦN | Đã có `MonHoc`; còn ảnh Replication Monitor và thử ngắt/phục hồi `KhoaHoc`, `TaiKhoan`, Blog trên ba site |
-| 3.7 Thử quyền, giao tác, truy vấn | MỘT PHẦN | CON và DQ đã chạy trên Q1 thật (27/11); DTX (2PC) đã chạy trên hai instance cùng máy; còn FRAG, SYNC và DTX giữa các máy thật |
+| 3.6 Replication | MỘT PHẦN | Ảnh Replication Monitor và ảnh `MonHoc` ở ba site |
+| 3.7 Thử quyền, giao tác, truy vấn | MỘT PHẦN | CON, FRAG, REP, DQ, SYNC, DTX đã chạy trên site thật; còn ảnh chụp, thử quyền theo vai trò và thử tắt máy khi đang chuyển cơ sở |
 
 ## 1. Đề tài được giao
 
@@ -103,7 +103,7 @@ Dự án chặn ghi sai cơ sở bằng 16 `CHECK` (migration 30) cộng 1 `CHEC
 | `LOCAL` | Site Router chọn đúng kết nối; transaction trong một cơ sở dữ liệu |
 | `GLOBAL` | Hỏi từng cơ sở đang hoạt động, gắn mã cơ sở, gộp ở Django; thiếu cơ sở thì trả `complete=false` và `missing_sites`, không đổi thành 0 |
 | `REPLICATED-WRITE` | Theo cơ chế riêng của từng bảng, xem bảng dưới |
-| `DISTRIBUTED-TX` | Coordinator điều phối nguồn và đích, phục hồi tiến về phía trước |
+| `DISTRIBUTED-TX` | 2PC qua MS DTC khi có Linked Server; nếu không, Coordinator phục hồi tiến về phía trước |
 
 **Định vị dữ liệu.** Sơ đồ định vị dữ liệu ở [QLTTNN-So-Do.md](QLTTNN-So-Do.md), mục 3 (`docs/diagrams/dinh-vi-du-lieu.png`); lược đồ phân mảnh ở [DATABASE_SCHEMA.md, mục 8](DATABASE_SCHEMA.md#phan-manh). Sơ đồ bố trí máy (mục 4 của tài liệu sơ đồ) phải ghi theo thực tế, xem 3.2.
 
@@ -116,9 +116,9 @@ Dự án chặn ghi sai cơ sở bằng 16 `CHECK` (migration 30) cộng 1 `CHEC
 | Blog | Từng cơ sở đang kết nối | Như trên; worker `sync_blog`, hàng đợi `BLINT-`, `BLFIN-`, `BLREV-` | Vẫn ghi cơ sở còn sống, cơ sở thiếu được phát lại theo thứ tự |
 | `TaiKhoan` | Authority | Trigger đưa vào `DongBoTaiKhoan`, worker `sync_accounts` | Giữ trong hàng đợi, báo `replication_pending_sites` |
 
-Đối chiếu lý thuyết (GV-03): `MonHoc` và `TaiKhoan` là lazy một nơi ghi; `KhoaHoc` và Blog gần ROWAA (ghi cơ sở còn sống, nhớ cơ sở thiếu, phát lại sau). Không dùng 2PC, MSDTC hay quorum. Mức nhất quán là nhất quán ngầm: các bản sao có thể lệch tạm thời và hội tụ sau.
+Đối chiếu lý thuyết (GV-03): `MonHoc` và `TaiKhoan` là lazy một nơi ghi; `KhoaHoc` và Blog gần ROWAA (ghi cơ sở còn sống, nhớ cơ sở thiếu, phát lại sau). Việc đồng bộ bản sao không dùng 2PC, MS DTC hay quorum (2PC chỉ dùng cho chuyển cơ sở, xem dưới). Mức nhất quán là nhất quán ngầm: các bản sao có thể lệch tạm thời và hội tụ sau.
 
-**Quản lý giao tác (QTLPT).** Kiến trúc Client/Server có Coordinator: máy trạm gọi ứng dụng, Coordinator định tuyến và điều phối; mỗi cơ sở có cơ sở dữ liệu riêng, không có kho nghiệp vụ trung tâm. Chuyển cơ sở có **hai đường**, chọn bằng cấu hình: (1) chuỗi transaction cục bộ cùng sự kiện bền vững và phục hồi tiến về phía trước, chịu được site đích mất kết nối nhưng có khoảng học viên tồn tại ở cả hai site; (2) **giao dịch phân tán 2PC qua MS DTC**: một `BEGIN DISTRIBUTED TRANSACTION` qua Linked Server, đích và nguồn cùng commit hoặc cùng hủy (migration 50, `sp_chuyen_co_so_2pc`). Đường (2) đã chạy đạt trên hai instance SQL Server thật cùng một máy, gồm các ca đích từ chối, đích offline và lỗi ở nguồn sau khi đích đã ghi (hồ sơ đích bị hủy theo); Đã chạy đạt giữa Q1 và TD thật; `[CẦN BỔ SUNG]` thêm Q7 (SQL Server Linux trong Docker cần cấu hình MS DTC riêng). Đánh đổi: 2PC là giao thức chặn và thất bại ngay khi đích mất kết nối, nên được dùng cho thao tác hiếm, không tranh chấp như chuyển cơ sở, không dùng cho đăng ký lớp. Tài liệu giảng viên đã đọc (GV-01 mục 3.7, GV-06 trang 66–70) không nói rõ MSDTC/2PC; nhóm làm cả hai đường vì không xác nhận được với giảng viên.
+**Quản lý giao tác (QTLPT).** Kiến trúc Client/Server có Coordinator: máy trạm gọi ứng dụng, Coordinator định tuyến và điều phối; mỗi cơ sở có cơ sở dữ liệu riêng, không có kho nghiệp vụ trung tâm. Chuyển cơ sở có **hai đường**, chọn bằng cấu hình: (1) chuỗi transaction cục bộ cùng sự kiện bền vững và phục hồi tiến về phía trước, chịu được site đích mất kết nối nhưng có khoảng học viên tồn tại ở cả hai site; (2) **giao dịch phân tán 2PC qua MS DTC**: một `BEGIN DISTRIBUTED TRANSACTION` qua Linked Server, đích và nguồn cùng commit hoặc cùng hủy (migration 50, `sp_chuyen_co_so_2pc`). Đường (2) đã chạy đạt giữa các máy thật: Q1 với TD (hai máy Windows) và Q1 với Q7 (SQL Server trên Linux trong Docker), cả hai chiều, gồm ca đích từ chối; Q1 là máy điều phối ở cả hai chiều (đẩy khi Q1 là nguồn, kéo khi Q1 là đích). Q7 và TD chưa nối trực tiếp với nhau nên cặp này dùng đường (1). Đánh đổi: 2PC là giao thức chặn và thất bại ngay khi đích mất kết nối, nên được dùng cho thao tác hiếm, không tranh chấp như chuyển cơ sở, không dùng cho đăng ký lớp. Tài liệu giảng viên đã đọc (GV-01 mục 3.7, GV-06 trang 66–70) không nói rõ MSDTC/2PC; nhóm làm cả hai đường vì không xác nhận được với giảng viên.
 
 ## 3. Cài đặt vật lý thực tế
 
@@ -134,13 +134,13 @@ Nhóm dùng ZeroTier để các máy ở các vị trí khác nhau cùng một m
 
 Máy chạy Django API kết nối riêng tới từng SQL Server qua alias theo cấu hình (`SITE_DATABASES_JSON`), mỗi cơ sở một kết nối. Next.js chỉ gọi API, không giữ chuỗi kết nối.
 
-Bố trí máy tại thời điểm viết: Q1 trên máy Windows của Quốc Hiếu; TD trên máy `DESKTOP-N47BBPH` (database `QLTTNN_TD_MOI`); Q7 trên SQL Server trong Docker trên Mac. `[CẦN BỔ SUNG]` Xác nhận máy nào của ai, vì nhiều tài liệu cũ vẫn ghi TD cùng máy với Q1. Trạng thái: **MỘT PHẦN**. Kết nối tới Q7 và TD hiện chập chờn hoặc offline.
+Bố trí máy: Q1 (database `QLTTNN_Q1`) trên máy Windows `DESKTOP-CK4K90F` của Quốc Hiếu; Q7 (`QLTTNN_Q7`) trên SQL Server trong Docker trên máy Mac của Minh Khôi; TD (`QLTTNN_TD_MOI`) trên máy Windows `DESKTOP-N47BBPH` của Minh Đức. Ba máy nối qua ZeroTier. Linked Server đặt ở Q1: `LS_Q7` và `LS_TD`. Trạng thái: **MỘT PHẦN**.
 
-`[CẦN XÁC NHẬN]` Sơ đồ máy thật: đã có bản nháp `docs/diagrams/bo-tri-vat-ly.png`, cần xác nhận máy nào của ai rồi sửa và vẽ lại. `[CẦN BỔ SUNG]` Bảng `site | máy | instance | port | kiểm tra từ đâu | kết quả`.
+`[CẦN XÁC NHẬN]` Sơ đồ máy thật: bản nháp `docs/diagrams/bo-tri-vat-ly.png` cần đối chiếu với bố trí trên và vẽ lại nếu lệch. `[CẦN BỔ SUNG]` Bảng `site | máy | instance | port | kiểm tra từ đâu | kết quả`.
 
 ### 3.3. Cài hệ quản trị CSDL
 
-Sao lưu COPY_ONLY trước mỗi lần áp migration; Q1, TD và Q7 đã có bản được xác minh bằng `RESTORE VERIFYONLY ... WITH CHECKSUM` ([BACKUP-VERIFY](evidence/BACKUP-VERIFY/2026-11-29/README.md)); Q7 có bản sau migration ngày 30/11. Chưa thử khôi phục sang database khác. DBMS: Microsoft SQL Server; quản trị bằng SSMS. Ba cơ sở dữ liệu `QLTTNN_Q1`, `QLTTNN_Q7` và `QLTTNN_TD_MOI` (TD) cùng một schema (`db/01_create_schema.sql` và các migration). Q1 chạy SQL Server 2022 (16.0.1000.6, Developer Edition, RTM; đọc từ máy ngày 27/11/2026). Q7 (SQL Server trên Linux trong Docker, instance `sql-q7`) chạy SQL Server 2022 `16.0.4325.4`, Developer Edition; ảnh version trong [bằng chứng Q7](evidence/Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png). `[CẦN ẢNH E-3.3-01]` Phiên bản TD và danh sách bảng cùng cấu trúc ở cả ba cơ sở dữ liệu. Trạng thái: **MỘT PHẦN**.
+Sao lưu COPY_ONLY trước mỗi lần áp migration; Q1, TD và Q7 đã có bản được xác minh bằng `RESTORE VERIFYONLY ... WITH CHECKSUM` ([BACKUP-VERIFY](evidence/BACKUP-VERIFY/2026-11-29/README.md)); Q7 có bản sau migration ngày 30/11. Chưa thử khôi phục sang database khác. DBMS: Microsoft SQL Server; quản trị bằng SSMS. Ba cơ sở dữ liệu `QLTTNN_Q1`, `QLTTNN_Q7` và `QLTTNN_TD_MOI` (TD) dùng chung schema (`db/01_create_schema.sql` và các migration). Đối soát schema: Q7 (30/11) và TD (02/12, sau khi bổ sung migration thanh toán SePay) đủ so với Q1, trừ các đối tượng chỉ có ở authority hoặc của replication ([đối soát](evidence/Q7-MIGRATION/2026-11-30/README.md)). TD ghi nhận chạy SQL Server `16.0.1000.6`. Q1 chạy SQL Server 2022 (16.0.1000.6, Developer Edition, RTM; đọc từ máy ngày 27/11/2026). Q7 (SQL Server trên Linux trong Docker, instance `sql-q7`) chạy SQL Server 2022 `16.0.4325.4`, Developer Edition; ảnh version trong [bằng chứng Q7](evidence/Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png). `[CẦN ẢNH E-3.3-01]` Phiên bản Q1, TD và danh sách bảng cùng cấu trúc ở cả ba cơ sở dữ liệu. Trạng thái: **MỘT PHẦN**.
 
 ### 3.4. Kiểm tra dịch vụ Agent
 
@@ -158,15 +158,15 @@ Phương pháp: SQL Server **transactional replication**, kiểu push, một Pub
 
 Kết quả đã có (20/11/2026, SQL Server thật, ba site): thêm, sửa, xóa `MonHoc` qua API; trả 202 khi chờ bản sao rồi hoàn tất; gửi lại cùng khóa không tăng phiên bản; cùng khóa khác nội dung bị 409. Trạng thái `MonHoc`: **ĐÃ CÓ**.
 
-Các bảng còn lại (`KhoaHoc`, Blog, `TaiKhoan`) dùng hàng đợi do ứng dụng cài, không phải Publication; trạng thái: **MỘT PHẦN** (đã kiểm chứng trên database tạm, xem 3.7).
+Các bảng còn lại (`KhoaHoc`, Blog, `TaiKhoan`) dùng hàng đợi do ứng dụng cài, không phải Publication; trạng thái: **ĐÃ CÓ**: đã kiểm chứng trên site thật, gồm cả lúc site mất kết nối rồi lên lại ([TC-SYNC-01](evidence/TC-SYNC-01/2026-11-27-site-that/README.md), [TC-REP-01](evidence/TC-REP-01/2026-11-29-ba-site/README.md)).
 
-`[CẦN ẢNH E-3.6-01]` Publication, Subscription và Replication Monitor. `[CẦN ẢNH E-3.6-02]` Kết quả trước và sau khi sửa một môn học ở cả ba cơ sở. `[CẦN BỔ SUNG]` Thử ngắt rồi phục hồi một cơ sở thật cho `KhoaHoc`, Blog, `TaiKhoan`.
+`[CẦN ẢNH E-3.6-01]` Publication, Subscription và Replication Monitor. `[CẦN ẢNH E-3.6-02]` Kết quả trước và sau khi sửa một môn học ở cả ba cơ sở.
 
 ### 3.7. Thử quyền, nhập/đọc dữ liệu và giao tác
 
 Dữ liệu thử: bộ dữ liệu LAB có đánh dấu, nạp bằng `manage.py seed_lab_data` (xem [db/README.md](../db/README.md#dữ-liệu-mẫu-cho-các-lần-chạy-bằng-chứng-seed_lab_data)); không dùng dữ liệu cá nhân thật.
 
-Kết quả đã chạy ngày 26/11/2026 trên **hai database tạm cùng một instance** (không phải ba máy, không phải Q1/Q7/TD thật):
+Bảng dưới ghi các lần chạy từ 20/11 đến 30/11/2026. Dòng không ghi "thật" hoặc ngày 26/11 là chạy trên **database tạm** (không phải Q1/Q7/TD thật).
 
 | Kịch bản | Kết quả | Bằng chứng |
 |---|---|---|
@@ -188,11 +188,11 @@ Kết quả đã chạy ngày 26/11/2026 trên **hai database tạm cùng một 
 | TC-SYNC-01 phục hồi (29/11) | Đạt: hàng đợi Blog 4 mục hoàn tất khi Q7 mở lại, ba site hội tụ ở bản sửa lần 2, dọn LAB | [TC-SYNC-01](evidence/TC-SYNC-01/2026-11-27-site-that/README.md) |
 | TC-DTX-01 bằng **2PC giữa Q1 (Windows) và Q7 (SQL Server Linux trong Docker)** (30/11) | Đạt hai chiều (đẩy Q1 → Q7 và kéo Q7 → Q1 với Q1 điều phối), kể cả ca Q7 từ chối thì Q1 nguyên vẹn rồi chạy lại thành công. Đây là 2PC giữa hai hệ điều hành; lỗi lúc đầu do phân giải tên máy | [TC-DTX-01 Q1+Q7](evidence/TC-DTX-01/2026-11-29-q1-q7/README.md) |
 | TC-DTX-01 bằng **2PC giữa Q1 và TD thật** (27/11) | Đạt trên hai máy thật nối MS DTC: chuyển thành công; đích từ chối thì Q1 không đổi dòng nào, gỡ xung đột rồi chạy lại thành công. Phát hiện migration 42 chưa áp lên Q1 và TD | [TC-DTX-01 Q1+TD](evidence/TC-DTX-01/2026-11-27-q1-td/README.md) |
-| TC-DTX-01 chuyển cơ sở bằng **2PC** (27/11, hai instance cùng máy) | Đạt trên hai instance cùng máy: thành công, đích từ chối, đích offline rồi chạy lại, lỗi ở nguồn sau khi đích đã ghi (đích bị hủy theo), quay lại cơ sở cũ; còn chạy giữa các máy thật | [TC-DTX-01 2PC](evidence/TC-DTX-01/2026-11-27/README.md) |
+| TC-DTX-01 chuyển cơ sở bằng **2PC** (27/11, hai instance cùng máy) | Đạt trên hai instance cùng máy: thành công, đích từ chối, đích offline rồi chạy lại, lỗi ở nguồn sau khi đích đã ghi (đích bị hủy theo), quay lại cơ sở cũ; các ca lỗi này chỉ thử trên hai instance cùng máy | [TC-DTX-01 2PC](evidence/TC-DTX-01/2026-11-27/README.md) |
 
-Hai lỗi do các lần chạy này tìm ra và đã sửa: hàng đợi Blog không hội tụ khi sửa liên tiếp một bài lúc một cơ sở mất kết nối; và API văng lỗi 500 thay vì báo thiếu cơ sở khi database offline trên instance còn chạy. Nên nêu trong báo cáo vì đó là kết quả trực tiếp của việc kiểm chứng.
+Một số lỗi do các lần chạy này tìm ra và đã sửa: đối soát `KhoaHoc` bị kẹt khi hai lần sửa cùng xếp hàng cho một site đang tắt; migration 42 chưa áp lên Q1 và TD làm chuyển cơ sở bị hủy; hàng đợi Blog không hội tụ khi sửa liên tiếp một bài lúc một cơ sở mất kết nối; và API văng lỗi 500 thay vì báo thiếu cơ sở khi database offline trên instance còn chạy. Nên nêu trong báo cáo vì đó là kết quả trực tiếp của việc kiểm chứng.
 
-`[CẦN BỔ SUNG]` TC-CON và TC-DQ đã chạy trên Q1 thật (27/11, dòng trên); còn chạy TC-FRAG và TC-SYNC trên nhiều site thật, chạy lại CON và DQ trên cả ba site khi Q7 và TD lên, và chạy TC-DTX-01. Các thử nghiệm quyền theo vai trò, nhật ký, giao tác chuyển cơ sở và trigger bảo vệ nhật ký (`TR_Logs_AppendOnly`) cần ảnh thao tác: `[CẦN ẢNH E-3.7-01]` đến `[CẦN ẢNH E-3.7-06]`.
+`[CẦN BỔ SUNG]` Thử tắt máy thật của TD hoặc Q7 trong lúc chuyển cơ sở hoặc đang truy vấn toàn cục (ca đích mất kết nối khi 2PC mới được mô phỏng ở tầng Linked Server). Các thử nghiệm quyền theo vai trò, nhật ký, giao tác chuyển cơ sở và trigger bảo vệ nhật ký (`TR_Logs_AppendOnly`) cần ảnh thao tác: `[CẦN ẢNH E-3.7-01]` đến `[CẦN ẢNH E-3.7-06]`.
 
 ## 4. Kết luận, hạn chế và hướng phát triển
 
@@ -200,15 +200,15 @@ Hai lỗi do các lần chạy này tìm ra và đã sửa: hàng đợi Blog kh
 
 **Hạn chế cần nói thẳng:**
 
-- 2PC qua MS DTC mới chạy trên hai instance SQL Server cùng một máy; giữa Q1, Q7 và TD thật cần mở TCP 135 và dải RPC động qua ZeroTier, bật Network DTC Access, và Q7 (SQL Server Linux trong Docker) cần cấu hình MS DTC riêng. Nếu không chạy được qua mạng, ba site dùng đường phục hồi tiến về phía trước (giữa bước ghi đích và cập nhật nguồn, học viên tồn tại ở cả hai site; hồ sơ đích ở trạng thái tạm `bao_luu`).
-- Phần lớn bằng chứng mới chạy trên hai database tạm cùng một máy; ba máy thật và thử tắt máy hoặc ngắt VPN thật còn thiếu.
+- 2PC qua MS DTC đã chạy giữa Q1 và TD, Q1 và Q7; giữa Q7 và TD chưa có Linked Server nên dùng đường phục hồi tiến về phía trước (giữa bước ghi đích và cập nhật nguồn, học viên tồn tại ở cả hai site; hồ sơ đích ở trạng thái tạm `bao_luu`). 2PC cần MS DTC, tên máy phân giải được theo cả hai chiều, và là giao thức chặn.
+- Một số ca lỗi mới thử trên database tạm hoặc mô phỏng (đích mất kết nối khi 2PC, lỗi ở nguồn sau khi đích đã ghi); chưa chủ động tắt máy hoặc ngắt VPN giữa lúc giao dịch đang chạy. Bản sao lưu mới kiểm bằng `RESTORE VERIFYONLY`, chưa thử khôi phục. Sửa `MonHoc` qua Publication trên ba site thật lần gần nhất là 20/11.
 - Chỉ `MonHoc` dùng Publication; chưa làm demo Publication có bộ lọc theo bảng cha như GV-02.
 - Cơ sở xác thực (Q1) và API chưa có dự phòng (HA): mất Q1 thì đăng nhập gián đoạn. Đây là lựa chọn thiết kế đã biết (một authority để tránh trùng email và phiên đăng nhập), không phải thiếu sót chưa phát hiện; hướng khắc phục là bản sao đồng bộ cho authority.
 - Hai tiến trình nền `sync_blog` và `sync_accounts` mới được thử theo từng lượt (một lần chạy sau khi site hồi phục), chưa chạy liên tục nhiều giờ hoặc nhiều ngày; chưa có giám sát hàng đợi tồn đọng ngoài số đếm `pending_count` và `review_count`.
 - Ảnh trên Cloudinary: ba ảnh đại diện cũ của tài khoản và học viên vẫn nằm ngoài thư mục gốc của dự án (mã dạng UUID, tải lên trước khi có cấu trúc thư mục). Chúng còn đang được dùng nên giữ nguyên; chưa di chuyển vì phải đổi tham chiếu đồng thời ở cả ba site.
-- Kiểm tra giao diện dùng dữ liệu giả lập cho các trang cần đăng nhập; chưa thử trên thiết bị thật.
+- Giao diện admin đã kiểm với API thật nhưng trên hai database tạm cùng instance ([UI-CHECK](evidence/UI-CHECK/2026-11-27/README.md)); chưa kiểm luồng chuyển cơ sở qua giao diện trên ba site thật, chưa thử trên thiết bị thật.
 
-**Hướng phát triển:** giao dịch do DBMS quản lý nếu được yêu cầu; dự phòng cho authority; đối soát tự động định kỳ cho mọi bảng nhân bản; thêm cơ sở mới bằng cấu hình.
+**Hướng phát triển:** nối 2PC cho mọi cặp site (gồm Q7 và TD); dự phòng cho authority; đối soát tự động định kỳ cho mọi bảng nhân bản; thêm cơ sở mới bằng cấu hình.
 
 ## Phụ lục A. Danh sách ảnh và bằng chứng cần thu
 
@@ -219,18 +219,18 @@ Hai lỗi do các lần chạy này tìm ra và đã sửa: hàng đợi Blog kh
 | E-3.1-01 | 3.1 | Mỗi máy | Máy trong mạng ZeroTier | Chưa chụp |
 | E-3.1-02 | 3.1 | Máy API | Kiểm tra cổng 1433 tới từng SQL Server | Chưa chụp |
 | E-3.2-01 | 3.2 | — | Sơ đồ máy thật | Bản nháp, cần xác nhận máy (`docs/diagrams/bo-tri-vat-ly.png`) |
-| E-3.3-01 | 3.3 | Q1, Q7, TD | Phiên bản instance và danh sách bảng | MỘT PHẦN: Q7 version trong ảnh `docs/evidence/Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png`; còn Q1, TD và danh sách bảng |
+| E-3.3-01 | 3.3 | Q1, Q7, TD | Phiên bản instance và danh sách bảng | MỘT PHẦN: Q7 version trong ảnh `docs/evidence/Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png`; còn ảnh Q1, TD và danh sách bảng |
 | E-3.3-02 | 3.3 | Q1, Q7, TD | Kiểm chứng bản sao lưu (`RESTORE VERIFYONLY ... WITH CHECKSUM`) | ĐÃ CÓ cho Q1, Q7, TD; Q7 bản sau migration ngày 30/11, kết quả và metadata ghi trong README BACKUP-VERIFY; ảnh Terminal riêng cho bản mới chưa có |
 | E-3.4-01 | 3.4 | Publisher | SQL Server Agent và lịch sử job | Chưa chụp |
 | E-3.5-01 | 3.5 | Máy có Linked Server | Cấu hình `LS_Q7` (che tài khoản) | ĐÃ CÓ: `evidence/Q7-MSDTC/2026-11-30/ssms-ls-q7-properties-general.png`, `...-security.png` |
 | E-3.5-02 | 3.5 | Máy có Linked Server | Truy vấn đọc thử qua `LS_Q7` | ĐÃ CÓ: `evidence/Q7-MSDTC/2026-11-30/ssms-q7-distributed-transaction.png` |
 | E-3.6-01 | 3.6 | Publisher | Publication, Subscription, Replication Monitor | Chưa chụp |
 | E-3.6-02 | 3.6 | Q1, Q7, TD | `MonHoc` trước và sau khi sửa ở cả ba site | Chưa chụp (có ảnh 20/11 do thành viên giữ) |
-| E-3.7-01 | 3.7 | Q1, Q7, TD | Dữ liệu LAB đã nạp, từng site | Chờ site lên |
-| E-3.7-02 | 3.7 | Q1, Q7, TD | TC-FRAG-01 chạy trên site thật | Đã chạy 27/11 trên Q1 và TD (kết quả JSON); còn Q7 và ảnh chụp |
-| E-3.7-03 | 3.7 | Q1 (hoặc site có lớp) | TC-CON-01: hai phiên tranh chỗ cuối | Đã chạy trên Q1 thật 27/11 (kết quả JSON); còn ảnh chụp |
-| E-3.7-04 | 3.7 | API và các site | TC-DQ-01: tổng khớp, thử thiếu một site | Đã chạy 27/11 khi Q7 và TD mất thật (kết quả JSON); còn ảnh chụp cảnh báo thiếu site ở trang admin |
-| E-3.7-05 | 3.7 | Nguồn và đích | TC-DTX-01: trạng thái trước, sau, khi lỗi, khi phục hồi | Đã chạy 27/11 trên hai instance cùng máy (kết quả JSON); còn ảnh chụp và chạy giữa các máy thật |
+| E-3.7-01 | 3.7 | Q1, Q7, TD | Dữ liệu LAB đã nạp, từng site | Đã nạp ở ba site; còn ảnh chụp |
+| E-3.7-02 | 3.7 | Q1, Q7, TD | TC-FRAG-01 chạy trên site thật | Đã chạy 29/11 trên ba site (kết quả JSON); còn ảnh chụp |
+| E-3.7-03 | 3.7 | Q1 (hoặc site có lớp) | TC-CON-01: hai phiên tranh chỗ cuối | Đã chạy trên Q1, TD (27/11), Q7 (29/11) (kết quả JSON); còn ảnh chụp |
+| E-3.7-04 | 3.7 | API và các site | TC-DQ-01: tổng khớp, thử thiếu một site | Đã chạy khi site mất thật (27/11) và đủ ba site (29/11) (kết quả JSON); còn ảnh cảnh báo thiếu site ở trang admin trên site thật |
+| E-3.7-05 | 3.7 | Nguồn và đích | TC-DTX-01: trạng thái trước, sau, khi lỗi, khi phục hồi | Đã chạy Q1 với TD (27/11) và Q1 với Q7 (30/11) (kết quả JSON); còn ảnh chụp |
 | E-3.7-06 | 3.7 | Mỗi vai trò | Quyền được và bị từ chối; trigger bảo vệ nhật ký | Chưa chụp |
 
 Lưu ảnh vào `docs/evidence/<mã TC>/<ngày>/`. Che mật khẩu, token và IP riêng trước khi lưu.
@@ -239,7 +239,7 @@ Lưu ảnh vào `docs/evidence/<mã TC>/<ngày>/`. Che mật khẩu, token và I
 
 | Khoảng ngày | Việc |
 |---|---|
-| 27/11 đến 29/11 | Đưa Q7 và TD lên ổn định; xác nhận máy nào của ai; chốt các quyết định còn mở. Chốt một buổi khoảng 2 giờ cả ba chủ máy cùng có mặt |
-| 30/11 đến 5/12 | Chạy buổi theo [kịch bản chạy bằng chứng](QLTTNN-Chay-Bang-Chung-Site-That.md): migration Q7, nạp dữ liệu LAB ba site, TC-FRAG, CON, DQ, SYNC, DTX, REP trên site thật, chụp ảnh E-3.x |
-| 6/12 đến 14/12 | Hoàn thiện văn bản từ bản nháp này, chèn ảnh, vẽ ERD và sơ đồ định vị |
+| Đã xong đến 02/12 | Ba site hoạt động; chạy TC-FRAG, CON, DQ, SYNC, DTX, REP trên site thật; danh sách thành viên |
+| 03/12 đến 06/12 | Chốt các quyết định còn mở; chụp ảnh E-3.x còn thiếu; thử tắt máy thật (cần đủ ba chủ máy) |
+| 07/12 đến 14/12 | Hoàn thiện văn bản, chèn ảnh và sơ đồ, chuyển sang file nộp |
 | 15/12 đến 16/12 | Dự phòng, rà lại từng mục với mã ảnh, nộp 17/12 |
