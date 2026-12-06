@@ -253,7 +253,7 @@ export default function StudentsPage({ initialSearch }: { initialSearch: string 
       const result = await adminApi.issueStudentAccount(row.slug, isAdminBig ? row.site_code : undefined);
       message.success(result.email_sent ? "Đã cấp tài khoản và gửi mật khẩu qua email." : "Đã xử lý cấp tài khoản.");
       if (!result.replication_complete) message.warning(`Đang chờ đồng bộ tài khoản: ${result.replication_pending_sites.join(", ")}.`);
-      setRows((current) => current.map((student) => student.student_id === row.student_id
+      setRows((current) => current.map((student) => student.student_id === row.student_id && student.site_code === row.site_code
         ? { ...student, account_issued: true, account_issue_eligible: false }
         : student));
     } catch (reason) {
@@ -323,7 +323,7 @@ export default function StudentsPage({ initialSearch }: { initialSearch: string 
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
       {partial.length > 0 && <Alert type="warning" showIcon title={`Global Query thiếu site: ${partial.join(", ")}; dữ liệu chưa đầy đủ.`} style={{ marginBottom: 16 }} />}
       {pendingAvatarSync && <Alert type="warning" showIcon title={`Ảnh của ${pendingAvatarSync.fullName} đã tải lên nhưng chưa lưu vào hồ sơ.`} action={<Button size="small" loading={retryingAvatarSync} onClick={() => void retryAvatarSync()}>Thử lưu lại</Button>} style={{ marginBottom: 16 }} />}
-      <Table rowKey="student_id" loading={loading} columns={columns} dataSource={rows} scroll={{ x: 1120 }} />
+      <Table rowKey={(row) => `${row.site_code}:${row.student_id}`} loading={loading} columns={columns} dataSource={rows} scroll={{ x: 1120 }} />
     </Card>
     <Modal
       title={editor === "create" ? "Tạo hồ sơ học viên" : "Sửa hồ sơ học viên"}
