@@ -223,10 +223,10 @@ def chapter3(w, schema):
     w.todo("E-3.1-00", "Tạo mạng và duyệt thiết bị trên ZeroTier Central")
     w.todo("E-3.1-01", "Từng máy Q1, Q7, TD đã vào mạng ZeroTier")
     w.h(2, "3.2. Tạo đường liên kết mạng giữa các server")
-    w.table("Bố trí máy và kết quả kiểm tra kết nối (đo từ máy Q1, 23:01 ngày 02/12/2026)", ["Site", "Máy", "Instance", "Cổng", "Kết quả"], [
-        ["Q1", "DESKTOP-CK4K90F, Windows", "Mặc định", "1433", "Kết nối được (cùng máy)"],
-        ["Q7", "Mac, Docker", "sql-q7", "1433", "Lần đo này chờ quá hạn; lần chạy đạt gần nhất 30/11"],
-        ["TD", "DESKTOP-N47BBPH, Windows", "Mặc định", "1433", "Lần đo này chờ quá hạn; lần chạy đạt gần nhất 02/12"]], [1.3, 4.6, 2.3, 1.4, 6.4])
+    w.table("Bố trí máy và kết quả kiểm tra kết nối (đo từ máy Q1; Q1 lúc 23:01 ngày 02/12, TD lúc 20:11 và Q7 lúc 22:45 ngày 06/12/2026)", ["Site", "Máy", "Instance", "Cổng", "Kết quả"], [
+        ["Q1", "DESKTOP-CK4K90F, Windows", "Mặc định", "1433", "Kết nối được (cùng máy); SQL Server 16.0.1000.6; 33 bảng"],
+        ["Q7", "Mac, Docker", "sql-q7", "1433", "Kết nối được (phản hồi 270 ms); SQL Server 16.0.4325.4 trên Linux; 29 bảng"],
+        ["TD", "DESKTOP-N47BBPH, Windows", "Mặc định", "1433", "Kết nối được; SQL Server 16.0.1000.6; 29 bảng"]], [1.3, 4.6, 2.3, 1.4, 6.4])
     w.code("Test-NetConnection <địa chỉ máy SQL trong ZeroTier> -Port 1433")
     w.todo("E-3.1-02", "Kiểm tra cổng 1433 tới Q7 và TD thành công")
     w.img("diagrams/in/bo-tri-vat-ly.png", "Sơ đồ bố trí máy thật", max_h=14)
@@ -328,7 +328,10 @@ def chapter4(w):
                "Chưa thử tắt máy giữa lúc giao dịch đang chạy; ca đích mất kết nối khi 2PC mới mô phỏng ở tầng Linked Server.",
                "Cơ sở xác thực Q1 và máy chủ ứng dụng chưa có dự phòng.",
                "Chỉ CoSo, MonHoc dùng Publication; chưa làm Publication có bộ lọc theo bảng cha.",
-               "Bản sao lưu mới kiểm bằng RESTORE VERIFYONLY, chưa thử khôi phục.",
+               "Bản sao lưu TD mới (02/12/2026) chưa được kiểm bằng RESTORE VERIFYONLY và chưa có bản nào được thử khôi phục thật.",
+               "Giao dịch 2PC mới chạy qua mã dịch vụ của API (ngày 06/12/2026, Q1 với TD và Q1 với Q7), chưa chạy qua giao diện web.",
+               "Tài khoản kết nối của API tới Q7 là tài khoản giới hạn: không có quyền sao lưu, thay đổi cấu trúc hay xem định nghĩa ràng buộc; "
+               "các việc đó phải làm bằng tài khoản quản trị riêng trên máy Q7.",
                "Tiến trình nền đồng bộ chưa chạy liên tục dài ngày."])
     w.h(2, "3. Hướng phát triển")
     w.bullets(["Nối 2PC cho mọi cặp cơ sở.", "Dự phòng cho cơ sở xác thực.", "Đối soát tự động định kỳ các bảng nhân bản."])
