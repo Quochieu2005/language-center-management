@@ -19,7 +19,7 @@ TRANSFER_2PC_LINKED_SERVERS_JSON={"Q1":{"TD":"LS_TD","Q7":"LS_Q7"}}
 TRANSFER_2PC_PULL_LINKED_SERVERS_JSON={"Q1":{"TD":"LS_TD","Q7":"LS_Q7"}}
 ```
 
-Hai dòng này chưa được thử cùng giao diện web. **Phải diễn tập trước**; nếu lỗi thì bỏ hai dòng, hệ thống chạy đường phục hồi tiến.
+Ngày 06/12/2026 đã thử bằng code dịch vụ của API (tạo đề nghị, duyệt, thực hiện) với học viên LAB: Q1 → TD (push, `Q1-CC-000008`) và TD → Q1 (pull, `TD-CC-000004`) đều hoàn tất với `mechanism = 2PC`. Chưa thử qua giao diện web và chưa thử với Q7 (máy Q7 đang tắt). **Phải diễn tập trước trên web**; nếu lỗi thì bỏ hai dòng, hệ thống chạy đường phục hồi tiến.
 
 ## 2. Kịch bản demo
 
