@@ -138,15 +138,14 @@ Bố trí máy: Q1 (database `QLTTNN_Q1`) trên máy Windows `DESKTOP-CK4K90F` c
 
 `[CẦN XÁC NHẬN]` Sơ đồ máy thật: bản nháp `docs/diagrams/bo-tri-vat-ly.png` cần đối chiếu với bố trí trên và vẽ lại nếu lệch.
 
-Kết quả đo từ máy chạy API (`DESKTOP-CK4K90F`); Q1 và Q7 lúc 23:01 ngày 02/12/2026, TD đo lại lúc 20:11 ngày 06/12/2026:
+Kết quả đo từ máy chạy API (`DESKTOP-CK4K90F`); Q1 lúc 23:01 ngày 02/12/2026, TD lúc 20:11 và Q7 lúc 22:45 ngày 06/12/2026. Số bảng đếm cùng một cách (bảng người dùng, không tính bảng hệ thống và bảng của replication); Q1 nhiều hơn vì giữ thêm bảng xác thực:
 
 | Site | Máy | Instance | Port | Kiểm tra từ đâu | Kết quả |
 |---|---|---|---|---|---|
 | Q1 | `DESKTOP-CK4K90F` (Windows) | Mặc định | 1433 | Máy API (cùng máy) | Kết nối được; SQL Server `16.0.1000.6` Developer; `QLTTNN_Q1`, 33 bảng |
-| Q7 | Mac, Docker | `sql-q7` | 1433 | Máy API qua ZeroTier | Lần đo này không kết nối được (hết thời gian chờ); lần chạy gần nhất đạt: 30/11 |
-| TD | `DESKTOP-N47BBPH` (Windows) | Mặc định | 1433 | Máy API qua ZeroTier | Kết nối được (06/12); SQL Server `16.0.1000.6` Developer; `QLTTNN_TD_MOI`, 30 bảng |
+| Q7 | Mac, Docker | `sql-q7` | 1433 | Máy API qua ZeroTier | Kết nối được (06/12 22:45, phản hồi 270 ms); SQL Server `16.0.4325.4` trên Linux; `QLTTNN_Q7`, 29 bảng |
+| TD | `DESKTOP-N47BBPH` (Windows) | Mặc định | 1433 | Máy API qua ZeroTier | Kết nối được (06/12); SQL Server `16.0.1000.6` Developer; `QLTTNN_TD_MOI`, 29 bảng |
 
-`[CẦN BỔ SUNG]` Đo lại dòng Q7 khi máy Minh Khôi đang bật.
 
 ### 3.3. Cài hệ quản trị CSDL
 
