@@ -1,0 +1,5 @@
+{
+ "chay_luc": "2026-12-08T14:20:40+07:00",
+ "lenh": "USE distribution;\nEXEC sp_replmonitorhelpsubscription @publisher = @@SERVERNAME, @publication_type = 0;",
+ "ket_qua": "publication        subscriber       subscriber_db  status        warning  latency  last_distsync      \n-----------------  ---------------  -------------  ------------  -------  -------  -------------------\nPUB_QLTTNN_MonHoc  DESKTOP-N47BBPH  QLTTNN_TD_MOI  5 = Retrying  0        0        2026-12-07 22:38:35\nPUB_QLTTNN_MonHoc  SQL-Q7           QLTTNN_Q7      5 = Retrying  0        0        2026-12-06 23:13:05\nPUB_QLTTNN_MonHoc  DESKTOP-CK4K90F  QLTTNN_TD      4 = Idle      0        0        2026-12-08 14:20:27\n\n(3 row(s) affected)"
+}

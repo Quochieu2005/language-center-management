@@ -1,8 +1,7 @@
 """TC-CON-01 on a REAL site (default Q1): two sessions race for the last seat, using the project's own service.
 
-Needs the LAB data from `manage.py seed_lab_data --sites Q1 --apply` (class LAB03 has one seat, students LAB06 to LAB08
-are free). It adds a few more tagged LAB classes and students (all removed again by `seed_lab_data --remove --apply`)
-and uses the real settings and connection from src/api/.env. Nothing but LAB rows is written.
+Self-contained: creates its own tagged classes (LABA01, LABR01-10, LABM01) and students (LABA01A/B, LABB*, LABX*), which
+are removed afterwards by cleanup_con.py (does not touch other LAB rows). It uses the real settings and connection from src/api/.env. Nothing but LAB rows is written.
 """
 import datetime
 import json
@@ -32,11 +31,12 @@ OUT = os.path.join(ROOT, "docs", "evidence", "TC-CON-01", RUN)
 os.makedirs(OUT, exist_ok=True)
 alias = get_site_database_alias(SITE)
 cur = connections[alias].cursor()
-cur.execute("SELECT 1 FROM dbo.LopHoc WHERE ma_lop = %s", [f"{SITE}-LH-LAB03"])
-if cur.fetchone() is None:
-    sys.exit("Run `manage.py seed_lab_data --sites %s --apply` first (class %s-LH-LAB03 not found)." % (SITE, SITE))
-cur.execute("SELECT ma_khoa_hoc, ma_giao_vien, ma_phong FROM dbo.LopHoc WHERE ma_lop = %s", [f"{SITE}-LH-LAB03"])
-COURSE, TEACHER, ROOM = cur.fetchone()
+# Self-contained: borrow course/teacher/room from any open class at the site; all rows created here carry a LAB tag
+cur.execute("SELECT TOP 1 ma_khoa_hoc, ma_giao_vien, ma_phong FROM dbo.LopHoc WHERE trang_thai IN ('sap_mo','dang_hoc') ORDER BY ma_lop")
+row = cur.fetchone()
+if row is None:
+    sys.exit("No open class at %s to borrow course/teacher/room from." % SITE)
+COURSE, TEACHER, ROOM = row
 cur.execute("SELECT @@SERVERNAME, DB_NAME()")
 SERVER, DBNAME = cur.fetchone()
 
@@ -109,13 +109,15 @@ def slow_execute(self, query, params=None):
     return out
 
 
-class_a = f"{SITE}-LH-LAB03"
+class_a = f"{SITE}-LH-LABA01"
+new_class(class_a, 1)
+STUD_A = extra_students([f"{SITE}-HV-LABA01A", f"{SITE}-HV-LABA01B"])
 before_a = state(class_a)
 dbutils.CursorWrapper.execute = slow_execute
 t0 = time.perf_counter()
 r1, r2 = {}, {}
-th1 = threading.Thread(target=call, args=(f"{SITE}-HV-LAB06", class_a, r1), name="T1")
-th2 = threading.Thread(target=call, args=(f"{SITE}-HV-LAB07", class_a, r2), name="T2")
+th1 = threading.Thread(target=call, args=(STUD_A[0], class_a, r1), name="T1")
+th2 = threading.Thread(target=call, args=(STUD_A[1], class_a, r2), name="T2")
 th1.start(); time.sleep(0.5); th2.start(); th1.join(); th2.join()
 dbutils.CursorWrapper.execute = orig
 result["A_overlap"] = {
