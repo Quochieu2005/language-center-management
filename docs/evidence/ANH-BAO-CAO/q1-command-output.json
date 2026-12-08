@@ -1,0 +1,19 @@
+{
+ "chay_luc": "2026-12-06T23:04:02+07:00",
+ "query_a": {
+  "lenh": "SELECT @@SERVERNAME AS may, DB_NAME() AS db,\n       SERVERPROPERTY('ProductVersion') AS phien_ban, SERVERPROPERTY('Edition') AS edition;\nSELECT name FROM sys.tables WHERE is_ms_shipped = 0 ORDER BY name;",
+  "ket_qua": "may              db         phien_ban    edition                   \n---------------  ---------  -----------  --------------------------\nDESKTOP-CK4K90F  QLTTNN_Q1  16.0.1000.6  Developer Edition (64-bit)\n\n(1 row(s) affected)\n\nname                 \n---------------------\nAdmin                \nBaiVietBlog          \nBuoiHoc              \nCoSo                 \nDangKy               \nDanhMucBlog          \nDatChoEmailHocVien   \nDiem                 \nDiemDanh             \nDongBoTaiKhoan       \nDotHocPhi            \nGiaoDichChuyenCoSo   \nGiaoDichDatLaiMatKhau\nGiaoVien             \nHocPhi               \nHocVien              \nKhoaHoc              \nLichSuChuyenCoSo     \nLogs                 \nLopHoc               \nMonHoc               \nNguoiDung            \nNhanVien             \nPhienDangNhap        \nPhieuThu             \nPhongHoc             \nSuKienThanhToan      \nTaiKhoan             \nThongBao             \nTokenDatLaiMatKhau   \nTrangThaiKhoEmail    \nYeuCauLienHe         \nYeuCauThanhToan      \n\n(33 row(s) affected)"
+ },
+ "ket_noi": [
+  [
+   "Q7",
+   "Test-NetConnection -ComputerName <dia chi ZeroTier cua Q7> -Port 1433",
+   "ComputerName     : <dia chi ZeroTier cua Q7>\nRemotePort      : 1433\nInterfaceAlias  : ZeroTier One [76fc96e4982a223f]\nTcpTestSucceeded : True"
+  ],
+  [
+   "TD",
+   "Test-NetConnection -ComputerName <dia chi ZeroTier cua TD> -Port 1433",
+   "ComputerName     : <dia chi ZeroTier cua TD>\nRemotePort      : 1433\nInterfaceAlias  : Wi-Fi\nTcpTestSucceeded : False"
+  ]
+ ]
+}
