@@ -329,7 +329,7 @@ def chapter4(w):
                "Cơ sở xác thực Q1 và máy chủ ứng dụng chưa có dự phòng.",
                "Chỉ CoSo, MonHoc dùng Publication; chưa làm Publication có bộ lọc theo bảng cha.",
                "Bản sao lưu TD mới (02/12/2026) chưa được kiểm bằng RESTORE VERIFYONLY và chưa có bản nào được thử khôi phục thật.",
-               "Giao dịch 2PC mới chạy qua mã dịch vụ của API (ngày 06/12/2026, Q1 với TD và Q1 với Q7), chưa chạy qua giao diện web.",
+               "Giao dịch 2PC đã chạy qua giao diện web ngày 12/12/2026 ở chiều TD → Q1 (TD-CC-000005, TD-CC-000006) và Q1 → Q7 (Q1-CC-000010); chiều Q1 → TD và Q7 → Q1 chưa thử qua giao diện web.",
                "Tài khoản kết nối của API tới Q7 là tài khoản giới hạn: không có quyền sao lưu, thay đổi cấu trúc hay xem định nghĩa ràng buộc; "
                "các việc đó phải làm bằng tài khoản quản trị riêng trên máy Q7.",
                "Tiến trình nền đồng bộ chưa chạy liên tục dài ngày."])
