@@ -10,3 +10,12 @@
 | `E-3.7-01-Q7.png` | Query B: dòng dữ liệu LAB `Q1-HV-LAB07`, site Q7, trạng thái `dang_hoc`. |
 
 Ảnh version/bảng và LAB được chụp từ kết quả truy vấn chỉ đọc bằng `sqlcmd` trong container. Không có mật khẩu hoặc credential trong ảnh.
+
+## Ảnh bổ sung từ VS Code — 12/12/2026
+
+| Ảnh | Nội dung |
+|---|---|
+| `E-3.3-01-Q7-VSCode-01.png` | Query A trên VS Code, kết nối `localhost,1433` / `QLTTNN_Q7`; kết quả xác nhận `sql-q7`, SQL Server `16.0.4325.4`, Developer Edition và các dòng đầu danh sách bảng. |
+| `E-3.3-01-Q7-VSCode-02.png` | Ảnh VS Code thứ hai của cùng query; bảng kết quả vẫn đang ở phần đầu. |
+
+Ghi chú: kết quả truy vấn trong VS Code báo 30 dòng, nhưng hai ảnh lưu từ Finder hiện chỉ thấy các dòng đầu của danh sách; cần ảnh phần cuối để xác nhận đủ danh sách. Ảnh terminal ở trên là lần chụp cũ, ghi 29 bảng.
