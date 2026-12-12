@@ -328,8 +328,8 @@ def chapter4(w):
                "Chưa thử tắt máy giữa lúc giao dịch đang chạy; ca đích mất kết nối khi 2PC mới mô phỏng ở tầng Linked Server.",
                "Cơ sở xác thực Q1 và máy chủ ứng dụng chưa có dự phòng.",
                "Chỉ CoSo, MonHoc dùng Publication; chưa làm Publication có bộ lọc theo bảng cha.",
-               "Bản sao lưu TD mới (02/12/2026) chưa được kiểm bằng RESTORE VERIFYONLY và chưa có bản nào được thử khôi phục thật.",
-               "Giao dịch 2PC đã chạy qua giao diện web ngày 12/12/2026 ở chiều TD → Q1 (TD-CC-000005, TD-CC-000006) và Q1 → Q7 (Q1-CC-000010); chiều Q1 → TD và Q7 → Q1 chưa thử qua giao diện web.",
+               "Bản sao lưu TD ngày 02/12/2026 đã được kiểm bằng RESTORE VERIFYONLY WITH CHECKSUM ngày 12/12/2026; chưa có bản nào được thử khôi phục thật.",
+               "Giao dịch 2PC đã chạy qua giao diện web ngày 12/12/2026 ở chiều TD → Q1 (TD-CC-000005, TD-CC-000006), Q1 → Q7 (Q1-CC-000010) và Q1 → TD (Q1-CC-000011, lúc Q7 không phản hồi); chiều Q7 → Q1 chưa thử qua giao diện web.",
                "Tài khoản kết nối của API tới Q7 là tài khoản giới hạn: không có quyền sao lưu, thay đổi cấu trúc hay xem định nghĩa ràng buộc; "
                "các việc đó phải làm bằng tài khoản quản trị riêng trên máy Q7.",
                "Tiến trình nền đồng bộ chưa chạy liên tục dài ngày."])

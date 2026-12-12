@@ -128,7 +128,7 @@ export default function TransfersPage() {
     {!complete && <Alert type="warning" showIcon title={`Dữ liệu chưa đầy đủ. Site không phản hồi: ${missing.join(", ") || "không rõ"}`} style={{ marginBottom: 16 }} />}
     <Table rowKey={(row) => `${row.source_site}:${row.transfer_id}`} loading={loading} columns={columns} dataSource={rows} scroll={{ x: 950 }} />
     <Modal title="Tạo đề nghị chuyển cơ sở" open={requestOpen} onCancel={resetRequest} footer={null} destroyOnHidden><Form form={form} layout="vertical" onFinish={create}>
-      {siteCatalogError ? <Alert type="error" showIcon title={siteCatalogError} style={{ marginBottom: 16 }} /> : !siteCatalogComplete ? <Alert type="warning" showIcon title={`Danh sách cơ sở chưa đầy đủ${siteCatalogMissing.length ? `; thiếu: ${siteCatalogMissing.join(", ")}` : ""}. Tải lại trang khi các site sẵn sàng.`} style={{ marginBottom: 16 }} /> : null}
+      {siteCatalogError ? <Alert type="error" showIcon title={siteCatalogError} style={{ marginBottom: 16 }} /> : !siteCatalogComplete ? <Alert type="warning" showIcon title={`Một số cơ sở không phản hồi${siteCatalogMissing.length ? `: ${siteCatalogMissing.join(", ")}` : ""}. Chỉ gửi được đề nghị tới cơ sở đang hoạt động; tải lại trang khi cơ sở kia sẵn sàng.`} style={{ marginBottom: 16 }} /> : null}
       {studentsError && <Alert type="error" showIcon title={studentsError} style={{ marginBottom: 16 }} />}
       <Form.Item name="student_slug" label="Học viên" extra="Tìm theo họ tên, email hoặc mã học viên. Chỉ hiển thị học viên đang học tại cơ sở của bạn." rules={[{ required: true, message: "Hãy chọn học viên." }]}>
         <Select
@@ -143,9 +143,9 @@ export default function TransfersPage() {
           onChange={(slug: string | undefined) => setSelectedStudent(slug ? students.find((student) => student.slug === slug) || selectedStudent : null)}
         />
       </Form.Item>
-      <Form.Item name="target_site" label="Cơ sở nhận" rules={[{ required: true }]}><Select disabled={!siteCatalogComplete} options={activeSites.filter((code) => code !== user?.site_code).map((code) => ({ value: code, label: code }))} /></Form.Item>
+      <Form.Item name="target_site" label="Cơ sở nhận" rules={[{ required: true }]}><Select options={activeSites.filter((code) => code !== user?.site_code).map((code) => ({ value: code, label: code }))} /></Form.Item>
       <Form.Item name="reason" label="Lý do" rules={[{ required: true, max: 500 }]}><Input.TextArea maxLength={500} rows={4} /></Form.Item>
-      <Button type="primary" htmlType="submit" block disabled={!siteCatalogComplete || !activeSites.some((code) => code !== user?.site_code) || studentsLoading}>Gửi đề nghị chờ duyệt</Button>
+      <Button type="primary" htmlType="submit" block disabled={!activeSites.some((code) => code !== user?.site_code) || studentsLoading}>Gửi đề nghị chờ duyệt</Button>
     </Form></Modal>
     <Modal title={decision?.value === "approve" ? "Duyệt đề nghị" : "Từ chối đề nghị"} open={Boolean(decision)} onCancel={() => setDecision(null)} footer={null} destroyOnHidden><Form form={decisionForm} layout="vertical" onFinish={decide}>{decision?.value === "reject" && <Form.Item name="reason" label="Lý do" rules={[{ required: true, max: 500 }]}><Input.TextArea maxLength={500} rows={3} /></Form.Item>}<Button type="primary" danger={decision?.value === "reject"} htmlType="submit" block>{decision?.value === "approve" ? "Duyệt và điều phối" : "Từ chối"}</Button></Form></Modal>
   </Card>;

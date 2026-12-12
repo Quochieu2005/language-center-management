@@ -119,7 +119,7 @@ Phân mảnh, nhân bản, đồng bộ sau lỗi, truy vấn phân tán, tươn
 Hàng đợi khóa học bị kẹt khi sửa hai lần lúc một site tắt; thiếu một migration làm chuyển cơ sở bị hủy. Cả hai đã sửa.
 
 **Điều gì chưa làm được?**
-Chưa tắt máy giữa lúc giao dịch đang chạy, chưa có dự phòng cho Q1, Q7 và TD chưa nối trực tiếp với nhau. Bản sao lưu TD mới chưa kiểm `VERIFYONLY`; 2PC đã chạy qua web ở TD → Q1 và Q1 → Q7 (12/12/2026), chiều Q1 → TD và Q7 → Q1 chưa thử qua web. Tài khoản kết nối của API ở Q7 là tài khoản giới hạn (không sao lưu, không đổi cấu trúc, không xem định nghĩa ràng buộc), nên các việc đó làm bằng tài khoản quản trị riêng trên máy Q7.
+Chưa tắt máy giữa lúc giao dịch đang chạy, chưa có dự phòng cho Q1, Q7 và TD chưa nối trực tiếp với nhau. Bản sao lưu TD ngày 02/12 đã kiểm `VERIFYONLY` (12/12/2026), chưa thử khôi phục thật; 2PC đã chạy qua web ở TD → Q1 và Q1 → Q7 (12/12/2026), chiều Q1 → TD và Q7 → Q1 chưa thử qua web. Tài khoản kết nối của API ở Q7 là tài khoản giới hạn (không sao lưu, không đổi cấu trúc, không xem định nghĩa ràng buộc), nên các việc đó làm bằng tài khoản quản trị riêng trên máy Q7.
 
 ## 4. Diễn tập
 
