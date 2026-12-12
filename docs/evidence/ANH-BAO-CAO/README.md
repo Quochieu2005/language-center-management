@@ -18,5 +18,6 @@
 | `E-3.3-01-Q7-VSCode-01.png` | Query A trên VS Code, kết nối `localhost,1433` / `QLTTNN_Q7`; kết quả xác nhận `sql-q7`, SQL Server `16.0.4325.4`, Developer Edition và các dòng đầu danh sách bảng. |
 | `E-3.3-01-Q7-VSCode-02.png` | Ảnh VS Code thứ hai của cùng query; bảng kết quả vẫn đang ở phần đầu. |
 | `E-3.3-01-Q7-VSCode-full.png` | Ảnh chụp hoàn chỉnh từ VS Code: truy vấn `sys.tables`, kết nối Q7 và đủ 29 dòng kết quả hiển thị. |
+| `E-3.7-01-Q7-VSCode.png` | Query B chạy trong VS Code trên `QLTTNN_Q7`; kết quả `Q1-HV-LAB07`, cơ sở Q7, trạng thái `dang_hoc`. |
 
 Ghi chú: hai ảnh VS Code đầu là ảnh chụp phần đầu; ảnh `VSCode-full` chụp sau đó hiển thị đủ 29 dòng và được dùng làm bằng chứng hoàn chỉnh. Ảnh Terminal phía trên cũng ghi nhận 29 bảng.
