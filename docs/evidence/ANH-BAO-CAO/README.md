@@ -27,3 +27,4 @@ Ghi chú: hai ảnh VS Code đầu là ảnh chụp phần đầu; ảnh `VSCode
 | Ảnh | Nội dung |
 |---|---|
 | `E-3.3-02-Q7-RESTORE-VERIFY.png` | Chạy lại `RESTORE VERIFYONLY ... WITH CHECKSUM` cho backup Q7 sau migration; kết quả `The backup set on file 1 is valid.` |
+| `E-3.3-02-Q7-RESTORE-VERIFY-VSCode.png` | Ảnh VS Code chạy câu lệnh trên kết nối `localhost,1433` / `QLTTNN_Q7`; Messages xác nhận backup hợp lệ. |
