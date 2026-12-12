@@ -31,6 +31,8 @@ def images_for(code, folder):
     found = []
     for ext in EXT:
         found += glob.glob(os.path.join(folder, f"{code}-*.{ext}")) + glob.glob(os.path.join(folder, f"{code}.{ext}"))
+    # Bản chụp lại trong VS Code trùng nội dung với ảnh chính (xem ANH-BAO-CAO/README.md) nên không đưa vào báo cáo
+    found = [p for p in found if "-vscode" not in os.path.basename(p).lower()]
     return sorted(set(found), key=lambda p: os.path.basename(p).lower())
 
 
