@@ -7,6 +7,7 @@ Kết quả: docs/evidence/ANH-BAO-CAO/q1-command-output.json. Ảnh do render_q
 """
 import datetime
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -56,7 +57,7 @@ for site in ("Q7", "TD"):
           "'ComputerName     : <dia chi ZeroTier cua " + site + ">'; 'RemotePort      : ' + $r.RemotePort; "
           "'InterfaceAlias  : ' + $r.InterfaceAlias; 'TcpTestSucceeded : ' + $r.TcpTestSucceeded")
     out = subprocess.run([shutil.which("pwsh") or shutil.which("powershell") or "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=60).stdout.strip()
-    net.append((site, f"Test-NetConnection -ComputerName <dia chi ZeroTier cua {site}> -Port {port}", out.replace(host, "<dia chi>")))
+    net.append((site, f"Test-NetConnection -ComputerName <dia chi ZeroTier cua {site}> -Port {port}", re.sub(r"\[[0-9a-f]{16}\]", "[da che]", out.replace(host, "<dia chi>"))))
 result["ket_noi"] = net
 json.dump(result, open(os.path.join(OUT, "q1-command-output.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("ok", [n[0] for n in net])
