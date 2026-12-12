@@ -19,7 +19,7 @@ Chạy cùng công cụ cho TD ([schema-diff-TD.md](schema-diff-TD.md)) cho th�
 ## Giới hạn
 
 - `schema_diff` so theo tên đối tượng, không so định nghĩa chi tiết; tài khoản ứng dụng chỉ thấy đối tượng nó có quyền.
-- Q7 có backup sau migration ngày 30/11: `QLTTNN_Q7_before_submission_20261130.bak`, tạo với `COPY_ONLY, CHECKSUM`; metadata trong `msdb` xác nhận cả hai cờ và `RESTORE VERIFYONLY ... WITH CHECKSUM` trả `The backup set on file 1 is valid.`. Kết quả được ghi trong [BACKUP-VERIFY](../../BACKUP-VERIFY/2026-11-29/README.md); ảnh Terminal riêng cho backup mới chưa có.
+- Q7 có backup sau migration ngày 30/11: `QLTTNN_Q7_before_submission_20261130.bak`, tạo với `COPY_ONLY, CHECKSUM`; metadata trong `msdb` xác nhận cả hai cờ và lần chạy lại `RESTORE VERIFYONLY ... WITH CHECKSUM` trả `The backup set on file 1 is valid.`. Kết quả được ghi trong [BACKUP-VERIFY](../../BACKUP-VERIFY/2026-11-29/README.md), ảnh [Terminal](../../ANH-BAO-CAO/E-3.3-02-Q7-RESTORE-VERIFY.png) và [VS Code](../../ANH-BAO-CAO/E-3.3-02-Q7-RESTORE-VERIFY-VSCode.png).
 
 **Đã sửa ngày 02/12/2026.** Chạy lại riêng migration 31 chưa đủ: cột `thanh_toan_luc_utc` chỉ nằm trong `CREATE TABLE` nên bị bỏ qua khi bảng đã có. Đã thêm lệnh bổ sung cột vào [31_add_sepay_tuition_payments.sql](../../../../db/31_add_sepay_tuition_payments.sql), rồi áp cho TD bằng `apply_migrations.py --apply --backup`. Sau đó `schema_diff.py --site TD` còn 9 mục (đối tượng chỉ có ở authority hoặc của replication), không còn thiếu cột hay trigger; ba chỉ mục SePay đã có và trigger đang bật. Bản sao lưu trước khi áp: `QLTTNN_TD_MOI_before_migration_20261202_224338.bak` (`COPY_ONLY`, `CHECKSUM`; chưa chạy `RESTORE VERIFYONLY`). `schema-diff-TD.md` là ảnh chụp trạng thái **trước** khi sửa.
 
