@@ -27,3 +27,7 @@ Tài khoản ứng dụng ở TD là `db_owner` (đủ quyền `BACKUP DATABASE`
 - `RESTORE VERIFYONLY` chỉ chứng minh file đọc được và nhất quán, **chưa chứng minh khôi phục thành công**. Chưa thử khôi phục sang database tên khác (`RESTORE DATABASE ... WITH MOVE`).
 - Bản sao lưu gần nhất của Q1 là ngày 20/11, trước các migration 42, 47, 48, 49, 50; nếu cần bản sát thời điểm nộp thì sao lưu lại bằng `apply_migrations.py ... --backup`.
 - Backup Q7 mới nhất được tạo sau migration ngày 30/11; metadata xác nhận `COPY_ONLY` và `has_backup_checksums=1`, `RESTORE VERIFYONLY ... WITH CHECKSUM` đạt. File nằm trong `/var/opt/mssql/data/` của volume `qlttnn_q7_data`.
+
+## Bổ sung 12/12/2026: bản TD ngày 02/12
+
+Chủ máy TD chạy `RESTORE VERIFYONLY ... WITH CHECKSUM` cho `QLTTNN_TD_MOI_before_migration_20261202_224338.bak`: *"The backup set on file 1 is valid."*, hoàn tất 2026-12-12 21:26:20 (+07:00). Ảnh: [E-3.3-02-TD-RESTORE-VERIFY.png](../../ANH-BAO-CAO/E-3.3-02-TD-RESTORE-VERIFY.png). Vẫn chưa thử khôi phục thật.
