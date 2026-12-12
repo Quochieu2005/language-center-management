@@ -229,7 +229,7 @@ Một số lỗi do các lần chạy này tìm ra và đã sửa: đối soát 
 | E-3.1-02 | 3.1 | Máy API | Kiểm tra cổng 1433 tới từng SQL Server | Chưa chụp |
 | E-3.2-01 | 3.2 | — | Sơ đồ máy thật | Bản nháp, cần xác nhận máy (`docs/diagrams/bo-tri-vat-ly.png`) |
 | E-3.3-01 | 3.3 | Q1, Q7, TD | Phiên bản instance và danh sách bảng | MỘT PHẦN: Q7 version trong ảnh `docs/evidence/Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png`; còn ảnh Q1, TD và danh sách bảng |
-| E-3.3-02 | 3.3 | Q1, Q7, TD | Kiểm chứng bản sao lưu (`RESTORE VERIFYONLY ... WITH CHECKSUM`) | ĐÃ CÓ cho Q1, Q7, TD; Q7 bản sau migration ngày 30/11, kết quả và metadata ghi trong README BACKUP-VERIFY; ảnh Terminal riêng cho bản mới chưa có |
+| E-3.3-02 | 3.3 | Q1, Q7, TD | Kiểm chứng bản sao lưu (`RESTORE VERIFYONLY ... WITH CHECKSUM`) | ĐÃ CÓ cho Q1, Q7, TD; ảnh Terminal Q7 cho bản sau migration ngày 30/11: `docs/evidence/ANH-BAO-CAO/E-3.3-02-Q7-RESTORE-VERIFY.png` |
 | E-3.4-01 | 3.4 | Publisher | SQL Server Agent và lịch sử job | Chưa chụp |
 | E-3.5-01 | 3.5 | Máy có Linked Server | Cấu hình `LS_Q7` (che tài khoản) | ĐÃ CÓ: `evidence/Q7-MSDTC/2026-11-30/ssms-ls-q7-properties-general.png`, `...-security.png` |
 | E-3.5-02 | 3.5 | Máy có Linked Server | Truy vấn đọc thử qua `LS_Q7` | ĐÃ CÓ: `evidence/Q7-MSDTC/2026-11-30/ssms-q7-distributed-transaction.png` |

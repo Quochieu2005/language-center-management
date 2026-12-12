@@ -16,7 +16,7 @@ Các file TD nằm trong `C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSER
 
 [td-restore-verifyonly.png](td-restore-verifyonly.png): màn hình SSMS trên máy TD chạy hai lệnh `RESTORE VERIFYONLY` và hai dòng *"The backup set on file 1 is valid."*, hoàn tất lúc 2026-11-29 20:02:59 (+07:00). Ảnh do chủ máy TD chụp.
 
-[q7-version-and-backup-verify.png](../../Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png): ảnh chụp Terminal trên máy Mac Q7, cho thấy phiên bản SQL Server 2022 `16.0.4325.4` và kết quả verify backup ngày 29/11. Backup mới ngày 30/11 đã được tạo bằng `COPY_ONLY, CHECKSUM` và kiểm tra `RESTORE VERIFYONLY ... WITH CHECKSUM`; chưa chụp ảnh riêng cho lần backup mới.
+[q7-version-and-backup-verify.png](../../Q7-MSDTC/2026-11-30/q7-version-and-backup-verify.png): ảnh chụp Terminal trên máy Mac Q7, cho thấy phiên bản SQL Server 2022 `16.0.4325.4` và kết quả verify backup ngày 29/11. Backup mới ngày 30/11 được tạo bằng `COPY_ONLY, CHECKSUM`; ảnh Terminal riêng của lần chạy `RESTORE VERIFYONLY ... WITH CHECKSUM` là [E-3.3-02-Q7-RESTORE-VERIFY.png](../../ANH-BAO-CAO/E-3.3-02-Q7-RESTORE-VERIFY.png).
 
 ## Vì sao phải chạy bằng tài khoản quản trị
 

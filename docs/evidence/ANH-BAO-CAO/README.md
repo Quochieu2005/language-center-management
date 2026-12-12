@@ -21,3 +21,9 @@
 | `E-3.7-01-Q7-VSCode.png` | Query B chạy trong VS Code trên `QLTTNN_Q7`; kết quả `Q1-HV-LAB07`, cơ sở Q7, trạng thái `dang_hoc`. |
 
 Ghi chú: hai ảnh VS Code đầu là ảnh chụp phần đầu; ảnh `VSCode-full` chụp sau đó hiển thị đủ 29 dòng và được dùng làm bằng chứng hoàn chỉnh. Ảnh Terminal phía trên cũng ghi nhận 29 bảng.
+
+## Ảnh bổ sung từ Terminal — 12/12/2026
+
+| Ảnh | Nội dung |
+|---|---|
+| `E-3.3-02-Q7-RESTORE-VERIFY.png` | Chạy lại `RESTORE VERIFYONLY ... WITH CHECKSUM` cho backup Q7 sau migration; kết quả `The backup set on file 1 is valid.` |
