@@ -35,7 +35,7 @@ Ngày 06/12/2026 đã thử bằng code dịch vụ của API (tạo đề ngh�
 | 8 | 1 | Quốc Việt | Khi TD đang tắt: sửa một bài blog; bật TD; xem TD sau vài phút | Ghi được khi thiếu site, sau đó được bù |
 | 9 | 1 | Quốc Hiếu | Tổng kết kết quả và hạn chế | Nói rõ điều chưa làm |
 
-**Thanh toán khi demo:** chỉ thu tại quầy. Không bấm thanh toán online SePay bằng tiền thật (máy Q1 đang cấu hình khóa SePay thật); muốn cho xem luồng online thì dùng khóa sandbox `spsk_test_` hoặc mở bằng chứng [NGHIEP-VU-LOCAL](evidence/NGHIEP-VU-LOCAL/2026-12-16-q1/README.md) (145/145 kiểm tra, có chia 3/6/9/12 tháng, IPN, hoàn tiền).
+**Thanh toán khi demo:** thu tại quầy; phần online SePay đã trả thật 10.000 đồng ngày 16/12/2026 (yêu cầu `Q1-SP-000061`, phiếu thu `Q1-PT-000062`, xem [bằng chứng](evidence/NGHIEP-VU-LOCAL/2026-12-16-q1/README.md#thanh-toán-sepay-thật)). Khi demo chỉ mở lại kết quả đó, không trả thêm tiền thật. Học phí còn lại (`Q1-HP-000040`) chưa có tài khoản học viên nên không dùng để thử online.
 
 **Dữ liệu demo:** dùng bản ghi có nhãn `LAB`. Học viên chuyển cơ sở không được còn nợ học phí. Chuyển cơ sở không "hoàn tác" được; muốn quay lại phải tạo đề nghị mới.
 
