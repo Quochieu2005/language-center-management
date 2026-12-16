@@ -1,0 +1,74 @@
+{
+  "run_at": "2026-12-16T22:42:46+07:00",
+  "transfer_id": "TD-CC-000007",
+  "truoc": {
+    "nguon_TD": {
+      "hoc_vien": [
+        [
+          "dang_hoc",
+          null
+        ]
+      ],
+      "so_ho_so": 1
+    },
+    "dich_Q1": {
+      "hoc_vien": [
+        [
+          "da_chuyen_di",
+          null
+        ]
+      ],
+      "so_ho_so": 1
+    }
+  },
+  "tra_ve": {
+    "transfer_id": "TD-CC-000007",
+    "status": "hoan_tat",
+    "step": "hoan_tat",
+    "complete": true,
+    "source_site": "TD",
+    "target_site": "Q1",
+    "mechanism": "2PC"
+  },
+  "sau": {
+    "nguon_TD": {
+      "hoc_vien": [
+        [
+          "da_chuyen_di",
+          null
+        ]
+      ],
+      "so_ho_so": 1,
+      "su_kien": [
+        "de_nghi",
+        "duyet",
+        "xac_nhan_ho_so_dich",
+        "cap_nhat_ho_so_nguon",
+        "hoan_tat"
+      ],
+      "giao_dich": [
+        [
+          "hoan_tat",
+          "hoan_tat"
+        ]
+      ],
+      "thong_bao": 0
+    },
+    "dich_Q1": {
+      "hoc_vien": [
+        [
+          "dang_hoc",
+          null
+        ]
+      ],
+      "so_ho_so": 1,
+      "su_kien": [
+        "tao_ho_so_dich",
+        "hoan_tat"
+      ],
+      "giao_dich": [],
+      "thong_bao": 1
+    }
+  },
+  "ket_luan": true
+}
