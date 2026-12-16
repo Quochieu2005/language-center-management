@@ -1,0 +1,764 @@
+{
+  "run_at": "2026-12-16T08:26:40+07:00",
+  "environment": {
+    "site": "Q1",
+    "instance": "DESKTOP-CK4K90F",
+    "database": "QLTTNN_Q1",
+    "note": "Site thật theo cấu hình; gọi trực tiếp các service của source; toàn bộ nằm trong một giao dịch rồi hủy, không lưu dữ liệu. Giả lập: cổng SePay (không gọi mạng), email, khóa SePay thử chỉ có trong tiến trình."
+  },
+  "total": 145,
+  "passed": 145,
+  "verdict": true,
+  "groups": [
+    {
+      "name": "A. Đăng ký khóa học (register_student_to_class)",
+      "checks": [
+        {
+          "name": "đăng ký thành công: trạng thái da_dang_ky, còn 1 chỗ",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "tự tạo đúng 1 dòng HocPhi chưa đóng và 1 kỳ đóng (một lần)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "gửi lại đúng đăng ký cũ: trả lại bản cũ (created=False), không tạo thêm DangKy/HocPhi",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "học viên thứ hai vào đúng chỗ cuối: còn 0 chỗ",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "lớp đã đủ sĩ số: học viên thứ ba bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "bị từ chối không để lại DangKy/HocPhi dở dang",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sĩ số lớp = số đăng ký = số học phí, không vượt sức chứa",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "học viên đã chuyển đi (không còn đang học): bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "lớp không tồn tại: báo không tìm thấy",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "name": "B. Xếp lớp (assign_enrollment_to_class)",
+      "checks": [
+        {
+          "name": "chuyển đăng ký của A từ lớp 1 sang lớp 2: sĩ số lớp 1 giảm, lớp 2 tăng",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "DangKy đổi sang lớp mới, vẫn đúng 1 HocPhi (không nhân đôi)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "hai lớp đều nhất quán (sĩ số = đăng ký = học phí)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "xếp vào lớp đích đã đủ sĩ số: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "bị từ chối không làm đổi sĩ số hai lớp",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "xếp sang lớp của khóa học khác: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "đăng ký không tồn tại: báo không tìm thấy",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "name": "D. Quản lý điểm (upsert_enrollment_grade, lịch sử)",
+      "checks": [
+        {
+          "name": "nhập điểm giữa kỳ 7,5 thành công",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sửa điểm cùng loại: vẫn đúng 1 dòng điểm (duy nhất theo đăng ký và loại)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "có lịch sử sửa điểm: ghi giá trị cũ 7.5 và mới 8.0",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "loại điểm khác được thêm riêng (2 dòng điểm)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "điểm 10,5 (ngoài thang 0–10): bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "điểm âm: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "loại điểm lạ: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "điểm giữa kỳ vẫn là 8.0 sau các lần từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "giáo viên không được phân công lớp này: bị từ chối (không tìm thấy)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "đăng ký đã có điểm thì không đổi lớp được (giữ lịch sử)",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "name": "C. Đóng học phí (kế hoạch 3/6/9/12 tháng, SePay, quầy, hoàn tiền)",
+      "checks": [
+        {
+          "name": "[3 tháng] đúng 3 kỳ, chia đều, phần dư vào kỳ cuối; tổng bằng học phí",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] hạn đóng cách nhau đúng 1 tháng",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] đặt lại đúng kế hoạch cũ: không đổi (idempotent)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] ba lựa chọn: kỳ tiếp theo / một nửa / toàn bộ",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'next_installment' = 4,115,226",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'next_installment' qua thông báo IPN: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] kỳ 1 'da_dong', các kỳ sau chưa đóng",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] sau kỳ 1: tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] sau kỳ 1: tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] IPN lặp: không ghi thêm phiếu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'half' = 4,115,227",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'half' qua thông báo IPN: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] sau 'một nửa': tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] sau 'một nửa': tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] đổi kế hoạch sau khi đã đóng tiền: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'full' = 4,115,226",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'full' qua thông báo IPN: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] sau 'toàn bộ': tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] sau 'toàn bộ': tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] học phí và mọi kỳ 'da_dong'",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] đã đóng đủ: không tạo thêm yêu cầu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[3 tháng] gửi biên nhận email mỗi lần thu (3 lần)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] đúng 6 kỳ, chia đều, phần dư vào kỳ cuối; tổng bằng học phí",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] hạn đóng cách nhau đúng 1 tháng",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] đặt lại đúng kế hoạch cũ: không đổi (idempotent)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] ba lựa chọn: kỳ tiếp theo / một nửa / toàn bộ",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'next_installment' = 2,057,613",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'next_installment' qua tra cứu đơn SePay: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] kỳ 1 'da_dong', các kỳ sau chưa đóng",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] sau kỳ 1: tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] sau kỳ 1: tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] IPN lặp: không ghi thêm phiếu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'half' = 5,144,033",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'half' qua thông báo IPN: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] sau 'một nửa': tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] sau 'một nửa': tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] đổi kế hoạch sau khi đã đóng tiền: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'full' = 5,144,033",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'full' qua thông báo IPN: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] sau 'toàn bộ': tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] sau 'toàn bộ': tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] học phí và mọi kỳ 'da_dong'",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] đã đóng đủ: không tạo thêm yêu cầu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[6 tháng] gửi biên nhận email mỗi lần thu (3 lần)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] đúng 9 kỳ, chia đều, phần dư vào kỳ cuối; tổng bằng học phí",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] hạn đóng cách nhau đúng 1 tháng",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] đặt lại đúng kế hoạch cũ: không đổi (idempotent)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] ba lựa chọn: kỳ tiếp theo / một nửa / toàn bộ",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'next_installment' = 1,371,742",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'next_installment' qua thông báo IPN, yêu cầu đã hết hạn: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] kỳ 1 'da_dong', các kỳ sau chưa đóng",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] sau kỳ 1: tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] sau kỳ 1: tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] IPN lặp: không ghi thêm phiếu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'half' = 5,486,969",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'half' qua thông báo IPN: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] sau 'một nửa': tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] sau 'một nửa': tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] đổi kế hoạch sau khi đã đóng tiền: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'full' = 5,486,968",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'full' qua thông báo IPN: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] sau 'toàn bộ': tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] sau 'toàn bộ': tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] học phí và mọi kỳ 'da_dong'",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] đã đóng đủ: không tạo thêm yêu cầu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[9 tháng] gửi biên nhận email mỗi lần thu (3 lần)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] đúng 12 kỳ, chia đều, phần dư vào kỳ cuối; tổng bằng học phí",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] hạn đóng cách nhau đúng 1 tháng",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] đặt lại đúng kế hoạch cũ: không đổi (idempotent)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] ba lựa chọn: kỳ tiếp theo / một nửa / toàn bộ",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'next_installment' = 1,028,806",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'next_installment' qua thông báo IPN: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] kỳ 1 'da_dong', các kỳ sau chưa đóng",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] sau kỳ 1: tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] sau kỳ 1: tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] IPN lặp: không ghi thêm phiếu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'half' = 5,658,437",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'half' qua thông báo IPN: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] sau 'một nửa': tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] sau 'một nửa': tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] đổi kế hoạch sau khi đã đóng tiền: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  số tiền 'full' = 5,658,436",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  IPN đúng khóa -> 200",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "  'full' qua thông báo IPN: ghi đúng 1 phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] sau 'toàn bộ': tổng các kỳ = học phí; đã thu các kỳ = HocPhi = tổng phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] sau 'toàn bộ': tiền trừ dần vào kỳ sớm nhất trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] học phí và mọi kỳ 'da_dong'",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] đã đóng đủ: không tạo thêm yêu cầu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "[12 tháng] gửi biên nhận email mỗi lần thu (3 lần)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "gửi lại cùng Idempotency-Key: trả đúng yêu cầu cũ",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "khóa khác khi còn yêu cầu chưa hết hạn: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "IPN sai khóa X-Secret-Key: 401",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "IPN thiếu X-Secret-Key: 401",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "thiếu/sai khóa không ghi gì",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "IPN mã tham chiếu lạ: bỏ qua, không lỗi",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "IPN loại khác ORDER_PAID: bỏ qua",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "IPN sai số tiền: chuyển can_doi_soat, KHÔNG tạo phiếu thu",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "đang chờ đối soát: chặn tạo yêu cầu mới",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "học viên khác không thanh toán được khoản này",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "thu quầy 2.500.000 (chuyển khoản): kỳ 1, 2 đủ, kỳ 3 một phần",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "kỳ tiếp theo online = phần còn lại của kỳ 3",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "hoàn 600.000: đã thu còn 1.900.000, trừ từ kỳ mới nhất đã đóng trước",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "gửi lại cùng khóa và nội dung: không hoàn thêm",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "cùng khóa nhưng số tiền khác: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "hoàn vượt số có thể hoàn: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "vai trò khác (Tư vấn) hoàn tiền: bị từ chối",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "hoàn nốt: đã thu = 0 và mọi kỳ 'chua_dong'",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "phiếu thu gốc giữ nguyên, có 2 phiếu hoàn tham chiếu nó",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "name": "E. Sau khi hủy giao dịch thử",
+      "checks": [
+        {
+          "name": "số dòng LopHoc, HocVien, DangKy, HocPhi, PhieuThu, Diem, YeuCauThanhToan trở về đúng như trước khi thử",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

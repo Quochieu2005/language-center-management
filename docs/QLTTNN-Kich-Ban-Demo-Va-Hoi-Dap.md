@@ -26,13 +26,16 @@ Ngày 06/12/2026 đã thử bằng code dịch vụ của API (tạo đề ngh�
 | # | Phút | Người | Làm | Cần chỉ cho giảng viên thấy |
 |---|---|---|---|---|
 | 1 | 1 | Quốc Hiếu | Giới thiệu đề tài, sơ đồ kiến trúc trong báo cáo | Ba máy, ba database, một Coordinator |
-| 2 | 2 | Minh Khôi | ZeroTier, Linked Server `LS_Q7`, phiên bản SQL Server | Q7 chạy trên Linux, hai máy kia trên Windows |
-| 3 | 2 | Minh Đức | Chạy truy vấn đếm học viên theo `ma_co_so` ở ba site; đăng ký một học viên vào lớp rồi xem công nợ | Mỗi site chỉ có dữ liệu của mình; nghiệp vụ cục bộ |
+| 2 | 1 | Minh Khôi | ZeroTier, Linked Server `LS_Q7`, phiên bản SQL Server | Q7 chạy trên Linux, hai máy kia trên Windows |
+| 3 | 2 | Minh Đức | Chạy truy vấn đếm học viên theo `ma_co_so` ở ba site; đăng ký một học viên vào lớp | Mỗi site chỉ có dữ liệu của mình; nghiệp vụ cục bộ |
 | 4 | 2 | Minh Tâm | Đăng nhập hai vai trò; thử một việc bị cấm; Admin Big sửa mô tả môn học rồi truy vấn cả ba site | Phân quyền; nhân bản |
-| 5 | 3 | Quốc Hiếu | Tư vấn tạo đề nghị chuyển học viên; Admin duyệt; xem nguồn và đích | Nguồn `da_chuyen_di`, đích `dang_hoc`, giao dịch `hoan_tat` |
-| 6 | 2 | Quốc Việt | Mở Dashboard; Minh Đức tắt TD; tải lại; bật lại | Cảnh báo thiếu TD, không báo số 0; phục hồi đủ |
-| 7 | 2 | Quốc Việt | Khi TD đang tắt: sửa một bài blog; bật TD; xem TD sau vài phút | Ghi được khi thiếu site, sau đó được bù |
-| 8 | 1 | Quốc Hiếu | Tổng kết kết quả và hạn chế | Nói rõ điều chưa làm |
+| 5 | 2 | Minh Đức | Kế toán & Lễ tân thu học phí **tại quầy** cho học viên vừa đăng ký, chọn chia kỳ (3/6/9/12 tháng); xem phiếu thu và các kỳ đóng | Học phí, phiếu thu và từng kỳ đóng cập nhật cùng lúc; không dùng tiền thật |
+| 6 | 3 | Quốc Hiếu | Tư vấn tạo đề nghị chuyển học viên; Admin duyệt; xem nguồn và đích | Nguồn `da_chuyen_di`, đích `dang_hoc`, giao dịch `hoan_tat` |
+| 7 | 2 | Quốc Việt | Mở Dashboard; Minh Đức tắt TD; tải lại; bật lại | Cảnh báo thiếu TD, không báo số 0; phục hồi đủ |
+| 8 | 1 | Quốc Việt | Khi TD đang tắt: sửa một bài blog; bật TD; xem TD sau vài phút | Ghi được khi thiếu site, sau đó được bù |
+| 9 | 1 | Quốc Hiếu | Tổng kết kết quả và hạn chế | Nói rõ điều chưa làm |
+
+**Thanh toán khi demo:** chỉ thu tại quầy. Không bấm thanh toán online SePay bằng tiền thật (máy Q1 đang cấu hình khóa SePay thật); muốn cho xem luồng online thì dùng khóa sandbox `spsk_test_` hoặc mở bằng chứng [NGHIEP-VU-LOCAL](evidence/NGHIEP-VU-LOCAL/2026-12-16-q1/README.md) (145/145 kiểm tra, có chia 3/6/9/12 tháng, IPN, hoàn tiền).
 
 **Dữ liệu demo:** dùng bản ghi có nhãn `LAB`. Học viên chuyển cơ sở không được còn nợ học phí. Chuyển cơ sở không "hoàn tác" được; muốn quay lại phải tạo đề nghị mới.
 
