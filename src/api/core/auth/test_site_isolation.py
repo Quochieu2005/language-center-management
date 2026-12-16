@@ -77,6 +77,7 @@ class RegistrationBoundaryTests(SimpleTestCase):
         response = APIClient(enforce_csrf_checks=True).post("/api/v1/auth/register/", self.values(), format="json")
         self.assertEqual(response.status_code, 403)
 
+    @override_settings(SELF_REGISTRATION_ACCOUNT_ONLY=False)  # this test covers the student path; a developer .env may turn the flag on
     def test_success_exposes_pending_status_without_password_or_profile_data(self):
         with patch("core.auth.registration_views.register_student", return_value=RegistrationResult("ACCOUNT", ("Q7",))) as register:
             response = APIClient().post("/api/v1/auth/register/", self.values(), format="json")

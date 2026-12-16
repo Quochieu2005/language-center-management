@@ -72,6 +72,9 @@ class ReturnTransferTests(SimpleTestCase):
             site: SimpleNamespace(cursor=lambda site=site: self.cursor(site)) for site in self.sites
         }))
         self.enterContext(patch.object(transfers.transaction, "atomic", side_effect=self.atomic))
+        # Pin the non-2PC path: the real 2PC linked servers in a developer .env must not change this test
+        self.enterContext(patch.object(transfers, "_two_phase_link", return_value=None))
+        self.enterContext(patch.object(transfers, "_two_phase_pull_link", return_value=None))
         self.enterContext(patch.object(transfers, "acquire_record_lock"))
         self.enterContext(patch.object(transfers, "_active_destination"))
         self.enterContext(patch.object(transfers, "next_id", side_effect=lambda cursor, site, kind: f"{site}-LS-{next(sequence):06d}"))
