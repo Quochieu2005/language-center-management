@@ -112,3 +112,17 @@ class PublicEnrollmentTests(SimpleTestCase):
             }, format="json")
         self.assertEqual(response.status_code, 409)
         register.assert_not_called()
+
+    def test_anonymous_enrollment_reaches_public_flow_without_crashing(self):
+        # UNAUTHENTICATED_USER is None, so request.user is None for visitors: this used to raise a 500.
+        client = APIClient()
+        with patch("core.classes.public_views.create_public_enrollment",
+                   return_value={"site_code": "Q1", "class_id": "Q1-LH-000001", "accepted": True,
+                                 "already_registered": False}) as create:
+            response = client.post("/api/v1/public/enrollments/", {
+                "site_code": "Q1", "class_id": "Q1-LH-000001", "full_name": "Khach",
+                "email": "khach@example.com",
+            }, format="json")
+        self.assertEqual(response.status_code, 201)
+        create.assert_called_once()
+        self.assertIn("cấp tài khoản sau", response.json()["message"])

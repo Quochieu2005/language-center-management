@@ -22,7 +22,9 @@ class StudentListQuerySerializer(StrictInputSerializer):
         choices=("dang_hoc", "bao_luu", "da_chuyen_di", "nghi_hoc"), required=False
     )
     search = serializers.CharField(max_length=100, required=False, trim_whitespace=True)
-    account_issued = serializers.BooleanField(required=False)
+    # default=None: a missing query value must mean "no filter" (DRF would otherwise read it as False
+    # and hide every student who already has an account).
+    account_issued = serializers.BooleanField(required=False, allow_null=True, default=None)
     limit = serializers.IntegerField(min_value=1, max_value=100, required=False, default=25)
     offset = serializers.IntegerField(min_value=0, max_value=100000, required=False, default=0)
     allowed_fields = {"site_code", "status", "search", "account_issued", "limit", "offset"}

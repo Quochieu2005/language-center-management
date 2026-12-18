@@ -124,8 +124,10 @@ class PublicEnrollmentCreateView(APIView):
         try:
             data = serializer.validated_data
             data.setdefault("phone", None)
-            if request.user.is_authenticated:
-                user = request.user
+            # Anonymous visitors have request.user = None (UNAUTHENTICATED_USER is None in settings).
+            user = request.user
+            signed_in = user is not None and user.is_authenticated
+            if signed_in:
                 if user.role != "hoc_vien" or user.site_code != data["site_code"] or not user.profile_id:
                     raise ClassConflict("Hãy chọn lớp tại cơ sở tài khoản của bạn; liên hệ trung tâm nếu cần chuyển cơ sở.")
                 enrolled = register_student_to_class(
@@ -139,6 +141,6 @@ class PublicEnrollmentCreateView(APIView):
         except (ClassConflict, ClassInfrastructureUnavailable, ClassInvalid, ClassNotFound, ClassSiteUnavailable) as exc:
             return _public_error(exc)
         result["message"] = ("Đã ghi nhận đăng ký. Xem học phí trong cổng học viên."
-                             if request.user.is_authenticated else
+                             if signed_in else
                              "Yêu cầu đã được ghi nhận. Cơ sở sẽ liên hệ để xác nhận thông tin và cấp tài khoản sau.")
         return Response(result, status=status.HTTP_201_CREATED)

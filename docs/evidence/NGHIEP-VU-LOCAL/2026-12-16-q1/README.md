@@ -25,8 +25,23 @@ Script tự tạo 2 lớp, 4 học viên gắn nhãn `LABL…` từ khóa học/
 
 ## Giới hạn
 
-- **Chưa có giao dịch SePay thật.** Cổng SePay, email biên nhận được giả lập trong tiến trình; khóa SePay dùng khi chạy là khóa thử chỉ tồn tại trong tiến trình. Không thanh toán bằng tiền thật. Phần IPN thử bằng cách gọi endpoint webhook của chính API với khóa thử.
+- Trong bộ chạy thử tự động, cổng SePay và email biên nhận được giả lập trong tiến trình; khóa SePay khi chạy là khóa thử chỉ tồn tại trong tiến trình, IPN thử bằng cách gọi endpoint webhook của chính API. Giao dịch thật làm riêng bằng tay, xem mục "Thanh toán SePay thật" bên dưới; mới có một giao dịch.
 - Gọi trực tiếp hàm của source, chưa đi qua trình duyệt hay HTTP đầy đủ (ngoài endpoint IPN).
 - Đăng ký đồng thời hai phiên tranh chỗ cuối là kịch bản riêng: [TC-CON-01](../../TC-CON-01/).
 - Chỉ chạy trên Q1; Q7 và TD chưa chạy bộ này.
 - Giao dịch bị hủy nên các dòng nhật ký `Logs` của lần thử cũng không được giữ.
+
+## Thanh toán SePay thật
+
+Ngày 16/12/2026 (khoảng 23:44 giờ Việt Nam), thành viên nhóm đăng nhập trình duyệt bằng tài khoản học viên `Q1-HV-LAB06`, chọn đóng toàn bộ số còn nợ và trả **10.000 đồng thật** qua cổng SePay (chế độ production, khóa nằm trong `.env`, không đưa vào Git). Dữ liệu đọc lại tại Q1 sau giao dịch:
+
+| Bảng ở Q1 | Giá trị |
+|---|---|
+| `YeuCauThanhToan` `Q1-SP-000061` | 10.000 đ, trạng thái `da_thanh_toan` |
+| `PhieuThu` `Q1-PT-000062` | loại `thu`, 10.000 đ, `chuyen_khoan`, gắn `ma_yeu_cau = Q1-SP-000061`; chỉ 1 phiếu cho yêu cầu này |
+| `HocPhi` `Q1-HP-000041` | đã đóng 10.000/10.000, trạng thái `da_dong` |
+| `DotHocPhi` `Q1-DH-000041` | kỳ 1 đã đóng đủ, trạng thái `da_dong` |
+
+Mã giao dịch SePay hiển thị trên màn hình kết quả: `TTQ11FEA2D98B54D`. Học phí `Q1-HP-000040` của học viên khác vẫn `chua_dong`, không bị ảnh hưởng.
+
+Chưa kiểm chứng: hệ thống xác nhận qua IPN hay qua tra cứu đơn khi học viên quay lại trang (cả hai đều là đường xác nhận hợp lệ của thiết kế); trường hợp SePay gọi lại lỗi hoặc gọi lặp trên giao dịch thật; hoàn tiền trên giao dịch thật; đối chiếu với trang quản trị SePay do người dùng thực hiện riêng.

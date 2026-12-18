@@ -16,7 +16,15 @@ export class ApiError extends Error {
   }
 }
 
-const apiOrigin = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8001")
+// Without NEXT_PUBLIC_API_BASE_URL the browser calls the API on the same host that served the
+// page (port 8001), so localhost and a LAN/VPN address both work from one build.
+function resolveApiOrigin(): string {
+  if (process.env.NEXT_PUBLIC_API_BASE_URL) return process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (typeof window !== "undefined") return `${window.location.protocol}//${window.location.hostname}:8001`;
+  return "http://localhost:8001";
+}
+
+const apiOrigin = resolveApiOrigin()
   .replace(/\/+$/, "")
   .replace(/\/api\/v1$/, "");
 const apiBase = `${apiOrigin}/api/v1`;
